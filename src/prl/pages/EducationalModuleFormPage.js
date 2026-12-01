@@ -10,7 +10,7 @@ import SaveIcon from "@material-ui/icons/Save";
 import AddIcon from "@material-ui/icons/Add";
 import { Autocomplete, formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, PublishedComponent } from "@stssocialst-stp/fe-core";
 import { PRL_ROUTE_EDUCATIONAL_MODULE, PRL_ROUTE_ALUNO_FORM } from "../constants";
-import { aproveitamentoList, escolaridadeList, faltasList, sexoList } from "../../helpers/constants";
+import { escolaridadeList, sexoList } from "../../helpers/constants";
 
 const styles = (theme) => ({
   page: theme.page,
@@ -212,6 +212,8 @@ function EducationalModuleFormPage(props) {
       disciplinas {
         disciplina { id nome nivel }
         tipo
+        numeroDeFaltas
+        trimestre
       }
       observacoes
       anoRegisto
@@ -429,10 +431,18 @@ function EducationalModuleFormPage(props) {
               faixaDeFaltas: data.faixaDeFaltas || "",
               disciplinasBasicas: discNodes
                 .filter(d => d.disciplina?.nivel === 'BASICA')
-                .map(d => ({ disciplinaId: d.disciplina.id, faltas: 0, faixaDeFaltas: '' })),
+                .map(d => ({
+                  disciplinaId: d.disciplina.id,
+                  numeroDeFaltas: d.numeroDeFaltas ?? 0,
+                  trimestre: d.trimestre || 1,
+                })),
               disciplinasAvancadas: discNodes
                 .filter(d => d.disciplina?.nivel === 'AVANCADA')
-                .map(d => ({ disciplinaId: d.disciplina.id, faltas: 0, faixaDeFaltas: '' })),
+                .map(d => ({
+                  disciplinaId: d.disciplina.id,
+                  numeroDeFaltas: d.numeroDeFaltas ?? 0,
+                  trimestre: d.trimestre || 1,
+                })),
               observacoes: data.observacoes || "",
               ano: data.anoRegisto || new Date().getFullYear(),
             });
@@ -461,21 +471,50 @@ function EducationalModuleFormPage(props) {
     setFormData((prev) => {
       const arr = prev[field] || [];
       if (event.target.checked) {
-        return { ...prev, [field]: [...arr, { disciplinaId, faltas: 0, faixaDeFaltas: '' }] };
+        return { ...prev, [field]: [...arr, { disciplinaId, numeroDeFaltas: 0, trimestre: 1 }] };
       } else {
         return { ...prev, [field]: arr.filter((d) => d.disciplinaId !== disciplinaId) };
       }
     });
   };
 
-  const handleDisciplinaFaltasChange = (field, disciplinaId, subField) => (event) => {
-    const value = subField === 'faltas' ? parseInt(event.target.value) || 0 : event.target.value;
+  const handleDisciplinaFaltasChange = (field, disciplinaId, trimestre) => (event) => {
+    const numeroDeFaltas = parseInt(event.target.value, 10) || 0;
     setFormData((prev) => ({
       ...prev,
       [field]: (prev[field] || []).map(d =>
-        d.disciplinaId === disciplinaId ? { ...d, [subField]: value } : d
+        d.disciplinaId === disciplinaId && d.trimestre === trimestre
+          ? { ...d, numeroDeFaltas }
+          : d
       ),
     }));
+  };
+
+  const handleDisciplinaTrimestreChange = (field, disciplinaId, trimestreAtual) => (event) => {
+    const trimestre = parseInt(event.target.value, 10);
+    setFormData((prev) => ({
+      ...prev,
+      [field]: (prev[field] || []).map(d =>
+        d.disciplinaId === disciplinaId && d.trimestre === trimestreAtual
+          ? { ...d, trimestre }
+          : d
+      ),
+    }));
+  };
+
+  const handleAddDisciplinaTrimestre = (field, disciplinaId) => () => {
+    setFormData((prev) => {
+      const entries = prev[field] || [];
+      const disciplinaEntries = entries.filter(d => d.disciplinaId === disciplinaId);
+      const trimestre = [1, 2, 3].find(
+        value => !disciplinaEntries.some(d => d.trimestre === value)
+      );
+      if (!trimestre) return prev;
+      return {
+        ...prev,
+        [field]: [...entries, { disciplinaId, numeroDeFaltas: 0, trimestre }],
+      };
+    });
   };
 
   // --- Mutations ---
@@ -511,10 +550,16 @@ function EducationalModuleFormPage(props) {
       classeQueFrequentaId: decodeId(formData.classeQueFrequenta) || null,
       aproveitamentoPrimeiroTrimestre: formData.aproveitamentoPrimeiroTrimestre || undefined,
       faixaDeFaltas: formData.faixaDeFaltas || undefined,
-      disciplinasIds: [
-        ...formData.disciplinasBasicas.map(d => decodeId(d.disciplinaId)),
-        ...formData.disciplinasAvancadas.map(d => decodeId(d.disciplinaId)),
-      ],
+      disciplinasBasicas: formData.disciplinasBasicas.map(d => ({
+        disciplinaId: decodeId(d.disciplinaId),
+        numeroDeFaltas: d.numeroDeFaltas,
+        trimestre: d.trimestre,
+      })),
+      disciplinasAvancadas: formData.disciplinasAvancadas.map(d => ({
+        disciplinaId: decodeId(d.disciplinaId),
+        numeroDeFaltas: d.numeroDeFaltas,
+        trimestre: d.trimestre,
+      })),
       observacoes: formData.observacoes || null,
       anoRegisto: parseInt(formData.ano) || new Date().getFullYear(),
     };
@@ -559,6 +604,103 @@ function EducationalModuleFormPage(props) {
     ? assocDisciplinas.filter(d => d.nivel === 'AVANCADA')
     : disciplinasAvancadasAPI;
 
+  const renderDisciplinas = (disciplinas, field, title, nivel) => (
+    disciplinas.length > 0 && (
+      <Grid item xs={12}>
+        <Typography variant="subtitle1">{title}</Typography>
+        <FormGroup>
+          {disciplinas.map((disciplina) => {
+            const entries = (formData[field] || [])
+              .filter(item => item.disciplinaId === disciplina.id)
+              .sort((a, b) => a.trimestre - b.trimestre);
+            const maxFaltas = disciplina.quantidadeFaltasAceitaveis || 10;
+
+            return (
+              <div key={disciplina.id} style={{ marginBottom: 16 }}>
+                <FormControlLabel
+                  control={(
+                    <Checkbox
+                      color="primary"
+                      checked={entries.length > 0}
+                      onChange={handleDisciplinaToggle(field, disciplina.id)}
+                      disabled={isView}
+                    />
+                  )}
+                  label={`${disciplina.nome} (${nivel}) (máx. ${maxFaltas} faltas)`}
+                />
+                {entries.map((entry, index) => (
+                  <Grid
+                    container
+                    spacing={1}
+                    alignItems="center"
+                    key={`${disciplina.id}-${entry.trimestre}`}
+                    style={{ paddingLeft: 32, marginBottom: 8 }}
+                  >
+                    <Grid item xs={5}>
+                      <FormControl fullWidth size="small">
+                        <InputLabel>Nº Faltas</InputLabel>
+                        <Select
+                          value={entry.numeroDeFaltas ?? 0}
+                          onChange={handleDisciplinaFaltasChange(field, disciplina.id, entry.trimestre)}
+                          label="Nº Faltas"
+                          disabled={isView}
+                        >
+                          {Array.from({ length: maxFaltas + 1 }, (_, i) => i).map(number => (
+                            <MenuItem key={number} value={number}>{number}</MenuItem>
+                          ))}
+                        </Select>
+                      </FormControl>
+                    </Grid>
+                    <Grid item xs={5}>
+                      <FormControl fullWidth size="small">
+                        <InputLabel>Trimestre</InputLabel>
+                        <Select
+                          value={entry.trimestre}
+                          onChange={handleDisciplinaTrimestreChange(field, disciplina.id, entry.trimestre)}
+                          label="Trimestre"
+                          disabled={isView}
+                        >
+                          {[1, 2, 3].map(trimestre => (
+                            <MenuItem
+                              key={trimestre}
+                              value={trimestre}
+                              disabled={entries.some(
+                                (other, otherIndex) => otherIndex !== index && other.trimestre === trimestre
+                              )}
+                            >
+                              {trimestre}º Trimestre
+                            </MenuItem>
+                          ))}
+                        </Select>
+                      </FormControl>
+                    </Grid>
+                    {index === entries.length - 1 && entries.length < 3 && (
+                      <Grid item xs={2}>
+                        <Tooltip title="Adicionar trimestre">
+                          <span>
+                            <IconButton
+                              color="primary"
+                              onClick={handleAddDisciplinaTrimestre(field, disciplina.id)}
+                              disabled={isView}
+                              size="small"
+                              aria-label={`Adicionar trimestre para ${disciplina.nome}`}
+                            >
+                              <AddIcon />
+                            </IconButton>
+                          </span>
+                        </Tooltip>
+                      </Grid>
+                    )}
+                  </Grid>
+                ))}
+              </div>
+            );
+          })}
+        </FormGroup>
+      </Grid>
+    )
+  );
+
   return (
     <div className={classes.page}>
       <Helmet title={formatMessage(intl, "prl", pageTitle)} />
@@ -600,8 +742,8 @@ function EducationalModuleFormPage(props) {
               </Grid>
               <Grid item xs={12} sm={1} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Tooltip title={formatMessage(intl, "prl", "button.add") || "Adicionar Aluno"}>
-                  <IconButton 
-                    color="primary" 
+                  <IconButton
+                    color="primary"
                     onClick={() => history.push(`/${PRL_ROUTE_ALUNO_FORM}`)}
                     disabled={isView}
                     size="small"
@@ -703,15 +845,27 @@ function EducationalModuleFormPage(props) {
                   </Select>
                 </FormControl>
               </Grid>
-              {/* <Grid item xs={12} sm={6}>
-                <FormControl fullWidth>
-                  <InputLabel>Dados Escolares Correctos?</InputLabel>
-                  <Select value={formData.dadosEscolaresCorrectos} onChange={handleChange("dadosEscolaresCorrectos")} label="Dados Escolares Correctos?" disabled>
-                    <MenuItem value={true}>Sim</MenuItem>
-                    <MenuItem value={false}>Não</MenuItem>
-                  </Select>
-                </FormControl>
-              </Grid> */}
+
+              <Grid container spacing={2}>
+                <Grid item xs={12} sm={6}>
+                  <FormControl fullWidth disabled className={selectedAluno?.classeQueFrequenta ? classes.autoFilledField : ""}>
+                    <InputLabel>Classe que Frequenta</InputLabel>
+                    <Select value={formData.classeQueFrequenta} onChange={handleChange("classeQueFrequenta")} label="Classe que Frequenta" disabled>
+                      <MenuItem value="">—</MenuItem>
+                      {classesAPI.map((c) => <MenuItem key={c.id} value={c.id}>{c.nome}</MenuItem>)}
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={12} sm={6}>
+                  <FormControl fullWidth disabled className={selectedAluno?.classe ? classes.autoFilledField : ""}>
+                    <InputLabel>Classe</InputLabel>
+                    <Select value={formData.classe} onChange={handleChange("classe")} label="Classe" disabled>
+                      <MenuItem value="">—</MenuItem>
+                      {classesAPI.map((c) => <MenuItem key={c.id} value={c.id}>{c.nome}</MenuItem>)}
+                    </Select>
+                  </FormControl>
+                </Grid>
+              </Grid>
             </Grid>
           </div>
 
@@ -749,142 +903,12 @@ function EducationalModuleFormPage(props) {
             </Grid>
           </div>
 
-          {/* Section: Classe e Ano */}
-          <div className={classes.formSection}>
-            <Typography variant="h6" className={classes.sectionTitle}>Que classe frequenta?</Typography>
-            <Grid container spacing={2}>
-              <Grid item xs={12} sm={6}>
-                <FormControl fullWidth disabled className={selectedAluno?.classeQueFrequenta ? classes.autoFilledField : ""}>
-                  <InputLabel>Classe que Frequenta</InputLabel>
-                  <Select value={formData.classeQueFrequenta} onChange={handleChange("classeQueFrequenta")} label="Classe que Frequenta" disabled>
-                    <MenuItem value="">—</MenuItem>
-                    {classesAPI.map((c) => <MenuItem key={c.id} value={c.id}>{c.nome}</MenuItem>)}
-                  </Select>
-                </FormControl>
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <FormControl fullWidth disabled className={selectedAluno?.classe ? classes.autoFilledField : ""}>
-                  <InputLabel>Classe</InputLabel>
-                  <Select value={formData.classe} onChange={handleChange("classe")} label="Classe" disabled>
-                    <MenuItem value="">—</MenuItem>
-                    {classesAPI.map((c) => <MenuItem key={c.id} value={c.id}>{c.nome}</MenuItem>)}
-                  </Select>
-                </FormControl>
-              </Grid>
-            </Grid>
-          </div>
-
-          {/* Section A4: Absences */}
-          <div className={classes.formSection}>
-            <Typography variant="h6" className={classes.sectionTitle}>A4: Faltas no Primeiro Trimestre</Typography>
-            <Grid container spacing={2}>
-              <Grid item xs={12} sm={6}>
-                <FormControl fullWidth>
-                  <InputLabel>Quantas faltas teve no 1º trimestre?</InputLabel>
-                  <Select value={formData.aproveitamentoPrimeiroTrimestre} onChange={handleChange("aproveitamentoPrimeiroTrimestre")} label="Quantas faltas teve no 1º trimestre?" disabled={isView}>
-                    <MenuItem value="">—</MenuItem>
-                    {aproveitamentoList.map((f) => <MenuItem key={f.value} value={f.value}>{f.label}</MenuItem>)}
-                  </Select>
-                </FormControl>
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <FormControl fullWidth>
-                  <InputLabel>Faixa de Faltas</InputLabel>
-                  <Select value={formData.faixaDeFaltas} onChange={handleChange("faixaDeFaltas")} label="Faixa de Faltas" disabled={isView}>
-                    <MenuItem value="">—</MenuItem>
-                    {faltasList.map((f) => <MenuItem key={f.value} value={f.value}>{f.label}</MenuItem>)}
-                  </Select>
-                </FormControl>
-              </Grid>
-            </Grid>
-          </div>
-
           {/* Disciplinas */}
           <div className={classes.formSection}>
             <Typography variant="h6" className={classes.sectionTitle}>Disciplinas</Typography>
             <Grid container spacing={2}>
-              {visibleDisciplinasBasicas.length > 0 && (
-              <Grid item xs={12} sm={6}>
-                <Typography variant="subtitle1">Disciplinas Básicas</Typography>
-                <FormGroup>
-                  {visibleDisciplinasBasicas.map((d) => {
-                    const sel = (formData.disciplinasBasicas || []).find(x => x.disciplinaId === d.id);
-                    const checked = !!sel;
-                    const maxFaltas = d.quantidadeFaltasAceitaveis || 10;
-                    return (
-                      <div key={d.id} style={{ marginBottom: 8 }}>
-                        <FormControlLabel
-                          control={<Checkbox color="primary" checked={checked} onChange={handleDisciplinaToggle("disciplinasBasicas", d.id)} disabled={isView} />}
-                          label={`${d.nome} (Básica) (máx. ${maxFaltas} faltas)`}
-                        />
-                        {checked && (
-                          <Grid container spacing={1} style={{ paddingLeft: 32 }}>
-                            <Grid item xs={6}>
-                              <FormControl fullWidth size="small">
-                                <InputLabel>Nº Faltas</InputLabel>
-                                <Select value={sel.faltas || 0} onChange={handleDisciplinaFaltasChange("disciplinasBasicas", d.id, "faltas")} label="Nº Faltas" disabled={isView}>
-                                  {Array.from({ length: maxFaltas + 1 }, (_, i) => i).map(n => <MenuItem key={n} value={n}>{n}</MenuItem>)}
-                                </Select>
-                              </FormControl>
-                            </Grid>
-                            <Grid item xs={6}>
-                              <FormControl fullWidth size="small">
-                                <InputLabel>Faixa</InputLabel>
-                                <Select value={sel.faixaDeFaltas || ''} onChange={handleDisciplinaFaltasChange("disciplinasBasicas", d.id, "faixaDeFaltas")} label="Faixa" disabled={isView}>
-                                  <MenuItem value="">-</MenuItem>
-                                  {faltasList.map(f => <MenuItem key={f.value} value={f.value}>{f.label}</MenuItem>)}
-                                </Select>
-                              </FormControl>
-                            </Grid>
-                          </Grid>
-                        )}
-                      </div>
-                    );
-                  })}
-                </FormGroup>
-              </Grid>
-              )}
-              {visibleDisciplinasAvancadas.length > 0 && (
-              <Grid item xs={12} sm={6}>
-                <Typography variant="subtitle1">Disciplinas Avançadas</Typography>
-                <FormGroup>
-                  {visibleDisciplinasAvancadas.map((d) => {
-                    const sel = (formData.disciplinasAvancadas || []).find(x => x.disciplinaId === d.id);
-                    const checked = !!sel;
-                    const maxFaltas = d.quantidadeFaltasAceitaveis || 10;
-                    return (
-                      <div key={d.id} style={{ marginBottom: 8 }}>
-                        <FormControlLabel
-                          control={<Checkbox color="primary" checked={checked} onChange={handleDisciplinaToggle("disciplinasAvancadas", d.id)} disabled={isView} />}
-                          label={`${d.nome} (Avançada) (máx. ${maxFaltas} faltas)`}
-                        />
-                        {checked && (
-                          <Grid container spacing={1} style={{ paddingLeft: 32 }}>
-                            <Grid item xs={6}>
-                              <FormControl fullWidth size="small">
-                                <InputLabel>Nº Faltas</InputLabel>
-                                <Select value={sel.faltas || 0} onChange={handleDisciplinaFaltasChange("disciplinasAvancadas", d.id, "faltas")} label="Nº Faltas" disabled={isView}>
-                                  {Array.from({ length: maxFaltas + 1 }, (_, i) => i).map(n => <MenuItem key={n} value={n}>{n}</MenuItem>)}
-                                </Select>
-                              </FormControl>
-                            </Grid>
-                            <Grid item xs={6}>
-                              <FormControl fullWidth size="small">
-                                <InputLabel>Faixa</InputLabel>
-                                <Select value={sel.faixaDeFaltas || ''} onChange={handleDisciplinaFaltasChange("disciplinasAvancadas", d.id, "faixaDeFaltas")} label="Faixa" disabled={isView}>
-                                  <MenuItem value="">-</MenuItem>
-                                  {faltasList.map(f => <MenuItem key={f.value} value={f.value}>{f.label}</MenuItem>)}
-                                </Select>
-                              </FormControl>
-                            </Grid>
-                          </Grid>
-                        )}
-                      </div>
-                    );
-                  })}
-                </FormGroup>
-              </Grid>
-              )}
+              {renderDisciplinas(visibleDisciplinasBasicas, "disciplinasBasicas", "Disciplinas Básicas", "Básica")}
+              {renderDisciplinas(visibleDisciplinasAvancadas, "disciplinasAvancadas", "Disciplinas Avançadas", "Avançada")}
             </Grid>
           </div>
 
