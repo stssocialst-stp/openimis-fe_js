@@ -65,7 +65,6 @@ function AlunoFormPage(props) {
     pontoReferencia: "",
     meioResidencia: "",
     escolaId: "",
-    escolaActualId: "",
     escolaridadeActual: "",
     classeId: "",
     classeQueFrequentaId: "",
@@ -151,7 +150,6 @@ function AlunoFormPage(props) {
       pontoReferencia
       meioResidencia
       escola { id nome }
-      escolaActual { id nome }
       escolaridadeActual
       classe { id nome }
       classeQueFrequenta { id nome }
@@ -222,7 +220,6 @@ function AlunoFormPage(props) {
               pontoReferencia: data.pontoReferencia || "",
               meioResidencia: data.meioResidencia || "",
               escolaId: data.escola?.id || "",
-              escolaActualId: data.escolaActual?.id || "",
               escolaridadeActual: data.escolaridadeActual || "",
               classeId: data.classe?.id || "",
               classeQueFrequentaId: data.classeQueFrequenta?.id || "",
@@ -297,7 +294,6 @@ function AlunoFormPage(props) {
     input.pontoReferencia = formData.pontoReferencia || null;
     input.meioResidencia = formData.meioResidencia || null;
     input.escolaId = formData.escolaId || null;
-    input.escolaActualId = formData.escolaActualId || null;
     input.escolaridadeActual = formData.escolaridadeActual || null;
     input.classeId = formData.classeId || null;
     input.classeQueFrequentaId = formData.classeQueFrequentaId || null;
@@ -537,22 +533,6 @@ function AlunoFormPage(props) {
                     value={formData.escolaId}
                     onChange={handleChange("escolaId")}
                     label="Escola"
-                    disabled={isView}
-                  >
-                    <MenuItem value="">—</MenuItem>
-                    {escolasAPI.map((e) => (
-                      <MenuItem key={e.id} value={e.id}>{e.nome}</MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              </Grid>
-              <Grid item xs={12} sm={6}>
-                <FormControl fullWidth>
-                  <InputLabel>{formatMessage(intl, "prl", "aluno.escolaActual") || "Escola Actual"}</InputLabel>
-                  <Select
-                    value={formData.escolaActualId}
-                    onChange={handleChange("escolaActualId")}
-                    label="Escola Actual"
                     disabled={isView}
                   >
                     <MenuItem value="">—</MenuItem>
