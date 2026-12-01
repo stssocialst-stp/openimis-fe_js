@@ -34,6 +34,54 @@ const createAppTheme = (colorOverrides = {}) => {
   } = { ...defaultColors, ...colorOverrides };
   return createTheme({
     overrides: {
+      MuiInputBase: {
+        input: {
+          "&.Mui-disabled": {
+            color: fontColor,
+            WebkitTextFillColor: fontColor,
+          },
+        },
+      },
+      MuiInputLabel: {
+        root: {
+          "&.Mui-disabled": {
+            color: fontColor,
+          },
+        },
+      },
+      MuiSelect: {
+        select: {
+          "&.Mui-disabled": {
+            color: fontColor,
+          },
+        },
+        icon: {
+          "&.Mui-disabled": {
+            color: fontColor,
+          },
+        },
+      },
+      MuiFormLabel: {
+        root: {
+          "&.Mui-disabled": {
+            color: fontColor,
+          },
+        },
+      },
+      MuiFormControlLabel: {
+        label: {
+          "&.Mui-disabled": {
+            color: fontColor,
+          },
+        },
+      },
+      MuiFormHelperText: {
+        root: {
+          "&.Mui-disabled": {
+            color: fontColor,
+          },
+        },
+      },
       MuiTableRow: {
         root: {
           "&$selected": {
