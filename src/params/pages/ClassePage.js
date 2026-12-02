@@ -44,7 +44,9 @@ const LIST_QUERY = `query ListClasses($first: Int, $offset: Int) {
         disciplinasAssociadas {
           edges {
             node {
-              disciplina { id nome }
+              quantidadeFaltasAceitaveis
+              limiteFaltas
+              disciplina { id nome nivel quantidadeFaltasAceitaveis }
             }
           }
         }
@@ -139,11 +141,25 @@ function ClassePage(props) {
                       <Chip
                         key={e.node.disciplina.id}
                         size="small"
-                        label={
-                          e.node.disciplina.nivel
-                            ? `${e.node.disciplina.nome} (${e.node.disciplina.nivel === "BASICA" ? "Básica" : "Avançada"})`
-                            : e.node.disciplina.nome
-                        }
+                        label={(() => {
+                          const { disciplina } = e.node;
+                          const limit = e.node.limiteFaltas
+                            ?? e.node.quantidadeFaltasAceitaveis
+                            ?? disciplina.quantidadeFaltasAceitaveis;
+                          const nivel = disciplina.nivel
+                            ? ` (${formatMessage(
+                              intl,
+                              "params",
+                              disciplina.nivel === "BASICA"
+                                ? "disciplina.nivel.basica"
+                                : "disciplina.nivel.avancada"
+                            )})`
+                            : "";
+                          const limitLabel = limit == null
+                            ? formatMessage(intl, "params", "classe.disciplina.noLimit")
+                            : `${formatMessage(intl, "params", "classe.disciplina.effectiveLimit")}: ${limit}`;
+                          return `${disciplina.nome}${nivel} — ${limitLabel}`;
+                        })()}
                         variant="outlined"
                       />
                     ))}

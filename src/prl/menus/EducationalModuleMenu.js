@@ -5,10 +5,16 @@ import { formatMessage, MainMenuContribution, withModulesManager } from "@stssoc
 import {
   PRL_ROUTE_EDUCATIONAL_MODULE,
   PRL_ROUTE_ALUNO,
+  RIGHT_ALUNO_MANAGE,
+  RIGHT_PRL_VIEW,
 } from "../constants";
 
 function EducationalModuleMenu(props) {
-  const { intl } = props;
+  const { intl, rights } = props;
+  const canView = rights.includes(RIGHT_PRL_VIEW)
+    || rights.includes(RIGHT_ALUNO_MANAGE);
+
+  if (!canView) return null;
 
   const entries = [
     {
@@ -18,13 +24,13 @@ function EducationalModuleMenu(props) {
       route: "/" + PRL_ROUTE_EDUCATIONAL_MODULE,
       withDivider: false,
     },
-    {
+    ...(rights.includes(RIGHT_PRL_VIEW) || rights.includes(RIGHT_ALUNO_MANAGE) ? [{
       id: "prl.alunos",
       text: formatMessage(intl, "prl", "menu.alunos") || "Alunos",
       icon: <AssignmentTurnedIn />,
       route: "/" + PRL_ROUTE_ALUNO,
       withDivider: false,
-    },
+    }] : []),
   ];
 
   return (

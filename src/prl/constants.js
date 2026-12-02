@@ -25,6 +25,8 @@ export const MODULE_NAME = "prl";
 
 export const RIGHT_ALUNO_MANAGE = 159061;
 export const RIGHT_ALUNO_DELETE = 159062;
+export const RIGHT_PRL_VIEW = 159001;
+export const RIGHT_ATTENDANCE_MANAGE = 159063;
 
 // Encaminhamentos
 export const PRL_ROUTE_ENCAMINHAMENTOS = "prl/encaminhamentos";

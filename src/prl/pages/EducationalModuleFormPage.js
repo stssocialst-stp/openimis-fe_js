@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { injectIntl } from "react-intl";
+import { connect } from "react-redux";
 import { withTheme, withStyles } from "@material-ui/core/styles";
 import {
   Paper, Typography, Grid, TextField, Button, MenuItem, Divider,
@@ -9,7 +10,13 @@ import ChevronLeftIcon from "@material-ui/icons/ChevronLeft";
 import SaveIcon from "@material-ui/icons/Save";
 import AddIcon from "@material-ui/icons/Add";
 import { Autocomplete, formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, PublishedComponent } from "@stssocialst-stp/fe-core";
-import { PRL_ROUTE_EDUCATIONAL_MODULE, PRL_ROUTE_ALUNO_FORM } from "../constants";
+import {
+  PRL_ROUTE_EDUCATIONAL_MODULE,
+  PRL_ROUTE_ALUNO_FORM,
+  RIGHT_ALUNO_MANAGE,
+  RIGHT_ATTENDANCE_MANAGE,
+  RIGHT_PRL_VIEW,
+} from "../constants";
 import { escolaridadeList, sexoList } from "../../helpers/constants";
 
 const styles = (theme) => ({
@@ -60,7 +67,7 @@ const decodeId = (globalId) => {
 };
 
 function EducationalModuleFormPage(props) {
-  const { classes, intl, history, location } = props;
+  const { classes, intl, history, location, rights } = props;
   const [loading, setLoading] = useState(false);
 
   // --- Aluno list state ---
@@ -92,8 +99,6 @@ function EducationalModuleFormPage(props) {
       meioResidencia: "",
     },
     classeQueFrequenta: "",
-    aproveitamentoPrimeiroTrimestre: "",
-    faixaDeFaltas: "",
     disciplinasBasicas: [],
     disciplinasAvancadas: [],
     observacoes: "",
@@ -108,8 +113,13 @@ function EducationalModuleFormPage(props) {
 
   const queryParams = new URLSearchParams(location.search);
   const groupId = queryParams.get('id');
-  const isView = !!groupId && !queryParams.get('edit');
-  const isEdit = !!groupId && !!queryParams.get('edit');
+  const canManageAttendance = rights.includes(RIGHT_ATTENDANCE_MANAGE)
+    || rights.includes(RIGHT_ALUNO_MANAGE);
+  const canViewAttendance = rights.includes(RIGHT_PRL_VIEW) || canManageAttendance;
+  const isEdit = !!groupId && !!queryParams.get('edit') && canManageAttendance;
+  const isView = !!groupId && !isEdit;
+  const canManageAluno = rights.includes(RIGHT_ALUNO_MANAGE);
+  const canOpenForm = canViewAttendance && (isView || canManageAttendance);
 
   // --- Helper: CSRF + gqlFetch ---
   const getCookie = (name) => {
@@ -158,7 +168,6 @@ function EducationalModuleFormPage(props) {
           pontoReferencia
           meioResidencia
           escola { id nome }
-          escolaActual { id nome }
           escolaridadeActual
           classe { id nome }
           classeQueFrequenta { id nome }
@@ -186,7 +195,6 @@ function EducationalModuleFormPage(props) {
         pontoReferencia
         meioResidencia
         escola { id nome }
-        escolaActual { id nome }
         escolaridadeActual
         classe { id nome }
         classeQueFrequenta { id nome }
@@ -207,8 +215,6 @@ function EducationalModuleFormPage(props) {
       dadosEscolaresCorrectos
       informacoesLocalizacao
       classeQueFrequenta { id codigo nome }
-      aproveitamentoPrimeiroTrimestre
-      faixaDeFaltas
       disciplinas {
         disciplina { id nome nivel }
         tipo
@@ -240,7 +246,9 @@ function EducationalModuleFormPage(props) {
           disciplinasAssociadas {
             edges {
               node {
-                disciplina { id nome nivel quantidadeFaltasAceitaveis faixaFaltasAceitaveis }
+                quantidadeFaltasAceitaveis
+                limiteFaltas
+                disciplina { id nome nivel quantidadeFaltasAceitaveis }
               }
             }
           }
@@ -251,7 +259,7 @@ function EducationalModuleFormPage(props) {
 
   const disciplinasQuery = `query GetDisciplinas($nivel: DisciplinaNivel) {
     disciplinas(nivel: $nivel, ativo: true, orderBy: ["nome"]) {
-      edges { node { id nome nivel quantidadeFaltasAceitaveis faixaFaltasAceitaveis } }
+      edges { node { id nome nivel quantidadeFaltasAceitaveis } }
     }
   }`;
 
@@ -284,14 +292,13 @@ function EducationalModuleFormPage(props) {
           nome: c.node.nome,
           nivel: c.node.nivel,
           disciplinasAssociadas: (c.node.disciplinasAssociadas?.edges || [])
-            .map(e => e.node?.disciplina)
-            .filter(Boolean)
-            .map(d => ({
-              id: d.id,
-              nome: d.nome,
-              nivel: d.nivel,
-              quantidadeFaltasAceitaveis: d.quantidadeFaltasAceitaveis || 0,
-              faixaFaltasAceitaveis: d.faixaFaltasAceitaveis || '',
+            .map(e => e.node)
+            .filter(association => association?.disciplina)
+            .map(({ disciplina, quantidadeFaltasAceitaveis, limiteFaltas }) => ({
+              ...disciplina,
+              quantidadeFaltasAceitaveis: quantidadeFaltasAceitaveis
+                ?? disciplina.quantidadeFaltasAceitaveis,
+              limiteFaltas,
             })),
         })));
       }
@@ -306,16 +313,18 @@ function EducationalModuleFormPage(props) {
       ]);
       if (resBasicas.data?.disciplinas?.edges) {
         setDisciplinasBasicasAPI(resBasicas.data.disciplinas.edges.map(d => ({
-          id: d.node.id, nome: d.node.nome,
-          quantidadeFaltasAceitaveis: d.node.quantidadeFaltasAceitaveis || 0,
-          faixaFaltasAceitaveis: d.node.faixaFaltasAceitaveis || '',
+          id: d.node.id,
+          nome: d.node.nome,
+          nivel: d.node.nivel,
+          quantidadeFaltasAceitaveis: d.node.quantidadeFaltasAceitaveis,
         })));
       }
       if (resAvancadas.data?.disciplinas?.edges) {
         setDisciplinasAvancadasAPI(resAvancadas.data.disciplinas.edges.map(d => ({
-          id: d.node.id, nome: d.node.nome,
-          quantidadeFaltasAceitaveis: d.node.quantidadeFaltasAceitaveis || 0,
-          faixaFaltasAceitaveis: d.node.faixaFaltasAceitaveis || '',
+          id: d.node.id,
+          nome: d.node.nome,
+          nivel: d.node.nivel,
+          quantidadeFaltasAceitaveis: d.node.quantidadeFaltasAceitaveis,
         })));
       }
     } catch (error) { console.error('Error fetching disciplinas:', error); }
@@ -364,7 +373,6 @@ function EducationalModuleFormPage(props) {
       ID_da_crianca: aluno.idDaCrianca || prev.ID_da_crianca,
       sexo: aluno.sexo || prev.sexo,
       escola: aluno.escola?.id || prev.escola,
-      escolaActual: aluno.escolaActual?.id || prev.escolaActual,
       escolaridade_actual: aluno.escolaridadeActual || prev.escolaridade_actual,
       classe: aluno.classe?.id || prev.classe,
       classeQueFrequenta: aluno.classeQueFrequenta?.id || prev.classeQueFrequenta,
@@ -382,6 +390,7 @@ function EducationalModuleFormPage(props) {
 
   // --- Load initial data ---
   useEffect(() => {
+    if (!canOpenForm) return;
     fetchAlunos();
     fetchDistricts();
     fetchEscolas();
@@ -427,21 +436,19 @@ function EducationalModuleFormPage(props) {
                 }
               })(),
               classeQueFrequenta: data.classeQueFrequenta?.id || "",
-              aproveitamentoPrimeiroTrimestre: data.aproveitamentoPrimeiroTrimestre || "",
-              faixaDeFaltas: data.faixaDeFaltas || "",
               disciplinasBasicas: discNodes
                 .filter(d => d.disciplina?.nivel === 'BASICA')
                 .map(d => ({
                   disciplinaId: d.disciplina.id,
                   numeroDeFaltas: d.numeroDeFaltas ?? 0,
-                  trimestre: d.trimestre || 1,
+                  trimestre: d.trimestre ?? 1,
                 })),
               disciplinasAvancadas: discNodes
                 .filter(d => d.disciplina?.nivel === 'AVANCADA')
                 .map(d => ({
                   disciplinaId: d.disciplina.id,
                   numeroDeFaltas: d.numeroDeFaltas ?? 0,
-                  trimestre: d.trimestre || 1,
+                  trimestre: d.trimestre ?? 1,
                 })),
               observacoes: data.observacoes || "",
               ano: data.anoRegisto || new Date().getFullYear(),
@@ -453,7 +460,7 @@ function EducationalModuleFormPage(props) {
       })();
     }
     // eslint-disable-next-line
-  }, []);
+  }, [canOpenForm, groupId]);
 
   // --- Handlers ---
   const handleChange = (field) => (event) => {
@@ -479,7 +486,7 @@ function EducationalModuleFormPage(props) {
   };
 
   const handleDisciplinaFaltasChange = (field, disciplinaId, trimestre) => (event) => {
-    const numeroDeFaltas = parseInt(event.target.value, 10) || 0;
+    const numeroDeFaltas = event.target.value === "" ? 0 : Number(event.target.value);
     setFormData((prev) => ({
       ...prev,
       [field]: (prev[field] || []).map(d =>
@@ -491,7 +498,7 @@ function EducationalModuleFormPage(props) {
   };
 
   const handleDisciplinaTrimestreChange = (field, disciplinaId, trimestreAtual) => (event) => {
-    const trimestre = parseInt(event.target.value, 10);
+    const trimestre = Number(event.target.value);
     setFormData((prev) => ({
       ...prev,
       [field]: (prev[field] || []).map(d =>
@@ -519,44 +526,65 @@ function EducationalModuleFormPage(props) {
 
   // --- Mutations ---
   const createMutation = `mutation createModuloEducacional($input: CreateModuloEducacionalMutationInput!) {
-    createModuloEducacional(input: $input) { internalId clientMutationId }
+    createModuloEducacional(input: $input) { internalId clientMutationId errors { message } }
   }`;
   const updateMutation = `mutation updateModuloEducacional($input: UpdateModuloEducacionalMutationInput!) {
-    updateModuloEducacional(input: $input) { internalId clientMutationId }
+    updateModuloEducacional(input: $input) { internalId clientMutationId errors { message } }
   }`;
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const attendanceEntries = [
+      ...formData.disciplinasBasicas,
+      ...formData.disciplinasAvancadas,
+    ];
+    const seenDisciplineTerms = new Set();
+    const hasInvalidAttendance = attendanceEntries.some((entry) => {
+      const key = `${entry.disciplinaId}-${entry.trimestre}`;
+      const isInvalid = !entry.disciplinaId
+        || ![1, 2, 3].includes(entry.trimestre)
+        || !Number.isInteger(entry.numeroDeFaltas)
+        || entry.numeroDeFaltas < 0
+        || seenDisciplineTerms.has(key);
+      seenDisciplineTerms.add(key);
+      return isInvalid;
+    });
+    if (hasInvalidAttendance) {
+      alert(formatMessage(intl, "prl", "educationalModule.invalidAttendance"));
+      return;
+    }
+    if (isEdit && !formData.nome.trim()) {
+      alert(formatMessage(intl, "prl", "educationalModule.nameRequired"));
+      return;
+    }
     setLoading(true);
 
     const input = {
-      alunoId: decodeId(formData.alunoId) || null,
+      alunoId: formData.alunoId || null,
       idMembroCrianca: formData.idMembro || null,
       nome: formData.nome || null,
       nomeEncarregado: formData.nomeEncarregado || null,
-      escolaId: decodeId(formData.escola) || null,
+      escolaId: formData.escola || null,
       escolaridadeActual: formData.escolaridade_actual || null,
       dataNascimento: formData.dataNascimento || null,
       idDaCrianca: formData.ID_da_crianca || null,
       sexo: formData.sexo || null,
       dadosEscolaresCorrectos: formData.dadosEscolaresCorrectos ?? true,
-      escolaActualId: decodeId(formData.escolaActual) || null,
-      classeId: decodeId(formData.classe) || null,
+      escolaActualId: formData.escolaActual || null,
+      classeId: formData.classe || null,
       idade: formData.idade ? parseInt(formData.idade) : null,
       informacoesLocalizacao: JSON.stringify({
         ...formData.informacoesLocalizacao,
         distritoId: decodeId(formData.informacoesLocalizacao.distritoId) || "",
       }),
-      classeQueFrequentaId: decodeId(formData.classeQueFrequenta) || null,
-      aproveitamentoPrimeiroTrimestre: formData.aproveitamentoPrimeiroTrimestre || undefined,
-      faixaDeFaltas: formData.faixaDeFaltas || undefined,
+      classeQueFrequentaId: formData.classeQueFrequenta || null,
       disciplinasBasicas: formData.disciplinasBasicas.map(d => ({
-        disciplinaId: decodeId(d.disciplinaId),
+        disciplinaId: d.disciplinaId,
         numeroDeFaltas: d.numeroDeFaltas,
         trimestre: d.trimestre,
       })),
       disciplinasAvancadas: formData.disciplinasAvancadas.map(d => ({
-        disciplinaId: decodeId(d.disciplinaId),
+        disciplinaId: d.disciplinaId,
         numeroDeFaltas: d.numeroDeFaltas,
         trimestre: d.trimestre,
       })),
@@ -570,8 +598,11 @@ function EducationalModuleFormPage(props) {
     try {
       const result = await gqlFetch(mutation, variables);
       const mutationResult = result.data?.createModuloEducacional || result.data?.updateModuloEducacional;
-      if (!mutationResult?.internalId) {
-        const errorMsg = result.errors?.[0]?.message || "Erro ao salvar. Verifique os dados e tente novamente.";
+      const mutationErrors = mutationResult?.errors?.map((error) => error.message).filter(Boolean) ?? [];
+      if (result.errors?.length || mutationErrors.length || !mutationResult?.internalId) {
+        const errorMsg = mutationErrors.join("; ")
+          || result.errors?.[0]?.message
+          || "Erro ao salvar. Verifique os dados e tente novamente.";
         alert(errorMsg);
       } else {
         history.push(`/${PRL_ROUTE_EDUCATIONAL_MODULE}`);
@@ -596,7 +627,7 @@ function EducationalModuleFormPage(props) {
   const activeClasseId = formData.classeQueFrequenta || formData.classe;
   const activeClasse = classesAPI.find(c => c.id === activeClasseId);
   const assocDisciplinas = activeClasse?.disciplinasAssociadas || [];
-  const useClasseFilter = !!activeClasse;
+  const useClasseFilter = !!activeClasse && assocDisciplinas.length > 0;
   const visibleDisciplinasBasicas = useClasseFilter
     ? assocDisciplinas.filter(d => d.nivel === 'BASICA')
     : disciplinasBasicasAPI;
@@ -613,7 +644,10 @@ function EducationalModuleFormPage(props) {
             const entries = (formData[field] || [])
               .filter(item => item.disciplinaId === disciplina.id)
               .sort((a, b) => a.trimestre - b.trimestre);
-            const maxFaltas = disciplina.quantidadeFaltasAceitaveis || 10;
+            const maxFaltas = disciplina.limiteFaltas ?? disciplina.quantidadeFaltasAceitaveis;
+            const limitLabel = maxFaltas == null
+              ? ""
+              : ` — ${formatMessage(intl, "prl", "educationalModule.trimesterLimit")}: ${maxFaltas}`;
 
             return (
               <div key={disciplina.id} style={{ marginBottom: 16 }}>
@@ -626,7 +660,7 @@ function EducationalModuleFormPage(props) {
                       disabled={isView}
                     />
                   )}
-                  label={`${disciplina.nome} (${nivel}) (máx. ${maxFaltas} faltas)`}
+                  label={`${disciplina.nome} (${nivel})${limitLabel}`}
                 />
                 {entries.map((entry, index) => (
                   <Grid
@@ -637,27 +671,24 @@ function EducationalModuleFormPage(props) {
                     style={{ paddingLeft: 32, marginBottom: 8 }}
                   >
                     <Grid item xs={5}>
-                      <FormControl fullWidth size="small">
-                        <InputLabel>Nº Faltas</InputLabel>
-                        <Select
-                          value={entry.numeroDeFaltas ?? 0}
-                          onChange={handleDisciplinaFaltasChange(field, disciplina.id, entry.trimestre)}
-                          label="Nº Faltas"
-                          disabled={isView}
-                        >
-                          {Array.from({ length: maxFaltas + 1 }, (_, i) => i).map(number => (
-                            <MenuItem key={number} value={number}>{number}</MenuItem>
-                          ))}
-                        </Select>
-                      </FormControl>
+                      <TextField
+                        fullWidth
+                        size="small"
+                        type="number"
+                        label={formatMessage(intl, "prl", "educationalModule.absenceCount")}
+                        value={entry.numeroDeFaltas ?? 0}
+                        onChange={handleDisciplinaFaltasChange(field, disciplina.id, entry.trimestre)}
+                        disabled={isView}
+                        inputProps={{ min: 0, step: 1 }}
+                      />
                     </Grid>
                     <Grid item xs={5}>
                       <FormControl fullWidth size="small">
-                        <InputLabel>Trimestre</InputLabel>
+                        <InputLabel>{formatMessage(intl, "prl", "educationalModule.trimester")}</InputLabel>
                         <Select
                           value={entry.trimestre}
                           onChange={handleDisciplinaTrimestreChange(field, disciplina.id, entry.trimestre)}
-                          label="Trimestre"
+                          label={formatMessage(intl, "prl", "educationalModule.trimester")}
                           disabled={isView}
                         >
                           {[1, 2, 3].map(trimestre => (
@@ -668,7 +699,9 @@ function EducationalModuleFormPage(props) {
                                 (other, otherIndex) => otherIndex !== index && other.trimestre === trimestre
                               )}
                             >
-                              {trimestre}º Trimestre
+                              {intl.locale?.startsWith("pt")
+                                ? `${trimestre}º ${formatMessage(intl, "prl", "educationalModule.trimester")}`
+                                : `${formatMessage(intl, "prl", "educationalModule.trimester")} ${trimestre}`}
                             </MenuItem>
                           ))}
                         </Select>
@@ -676,7 +709,7 @@ function EducationalModuleFormPage(props) {
                     </Grid>
                     {index === entries.length - 1 && entries.length < 3 && (
                       <Grid item xs={2}>
-                        <Tooltip title="Adicionar trimestre">
+                        <Tooltip title={formatMessage(intl, "prl", "educationalModule.addTrimester")}>
                           <span>
                             <IconButton
                               color="primary"
@@ -700,6 +733,19 @@ function EducationalModuleFormPage(props) {
       </Grid>
     )
   );
+
+  if (!canOpenForm) {
+    return (
+      <div className={classes.page}>
+        <Paper className={classes.paper}>
+          <Typography>{formatMessage(intl, "prl", "permissionDenied")}</Typography>
+          <Button onClick={handleBack} style={{ marginTop: 16 }}>
+            {formatMessage(intl, "prl", "button.back")}
+          </Button>
+        </Paper>
+      </div>
+    );
+  }
 
   return (
     <div className={classes.page}>
@@ -740,7 +786,7 @@ function EducationalModuleFormPage(props) {
                   onInputChange={(searchString) => fetchAlunos((searchString || "").trim())}
                 />
               </Grid>
-              <Grid item xs={12} sm={1} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              {canManageAluno && <Grid item xs={12} sm={1} style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Tooltip title={formatMessage(intl, "prl", "button.add") || "Adicionar Aluno"}>
                   <IconButton
                     color="primary"
@@ -751,7 +797,7 @@ function EducationalModuleFormPage(props) {
                     <AddIcon />
                   </IconButton>
                 </Tooltip>
-              </Grid>
+              </Grid>}
               <Grid item xs={12} sm={4}>
                 <TextField
                   label={formatMessage(intl, "prl", "educationalModule.ano") || "Ano do Registo"}
@@ -906,8 +952,18 @@ function EducationalModuleFormPage(props) {
           <div className={classes.formSection}>
             <Typography variant="h6" className={classes.sectionTitle}>Disciplinas</Typography>
             <Grid container spacing={2}>
-              {renderDisciplinas(visibleDisciplinasBasicas, "disciplinasBasicas", "Disciplinas Básicas", "Básica")}
-              {renderDisciplinas(visibleDisciplinasAvancadas, "disciplinasAvancadas", "Disciplinas Avançadas", "Avançada")}
+              {renderDisciplinas(
+                visibleDisciplinasBasicas,
+                "disciplinasBasicas",
+                formatMessage(intl, "prl", "educationalModule.basicSubjects"),
+                formatMessage(intl, "prl", "educationalModule.basicLevel")
+              )}
+              {renderDisciplinas(
+                visibleDisciplinasAvancadas,
+                "disciplinasAvancadas",
+                formatMessage(intl, "prl", "educationalModule.advancedSubjects"),
+                formatMessage(intl, "prl", "educationalModule.advancedLevel")
+              )}
             </Grid>
           </div>
 
@@ -944,4 +1000,5 @@ function EducationalModuleFormPage(props) {
   );
 }
 
-export default withModulesManager(injectIntl(withTheme(withStyles(styles)(EducationalModuleFormPage))));
+const mapStateToProps = (state) => ({ rights: state.core?.user?.i_user?.rights ?? [] });
+export default withModulesManager(injectIntl(withTheme(withStyles(styles)(connect(mapStateToProps)(EducationalModuleFormPage)))));

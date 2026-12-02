@@ -12,7 +12,12 @@ import EditIcon from "@material-ui/icons/Edit";
 import DeleteIcon from "@material-ui/icons/Delete";
 import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, withTooltip } from "@stssocialst-stp/fe-core";
 import PrlSearcher from "../components/PrlSearcher";
-import { PRL_ROUTE_ALUNO_FORM, RIGHT_ALUNO_DELETE, RIGHT_ALUNO_MANAGE } from "../constants";
+import {
+  PRL_ROUTE_ALUNO_FORM,
+  RIGHT_ALUNO_DELETE,
+  RIGHT_ALUNO_MANAGE,
+  RIGHT_PRL_VIEW,
+} from "../constants";
 
 const styles = (theme) => ({
   page: theme.page,
@@ -22,12 +27,9 @@ const styles = (theme) => ({
 
 function AlunoPage(props) {
   const { classes, intl, rights, history } = props;
-  const hasManageRight = rights.includes(159061); // RIGHT_ALUNO_MANAGE
-  console.debug("DEBUG: User Rights:", rights);
-  console.debug("DEBUG: Has RIGHT_ALUNO_MANAGE (159061):", hasManageRight);
-
   const canManageAluno = rights.includes(RIGHT_ALUNO_MANAGE);
   const canDeleteAluno = rights.includes(RIGHT_ALUNO_DELETE);
+  const canViewStudents = rights.includes(RIGHT_PRL_VIEW) || canManageAluno;
 
   const [escolasAPI, setEscolasAPI] = useState([]);
   const [classesAPI, setClassesAPI] = useState([]);
@@ -50,6 +52,7 @@ function AlunoPage(props) {
   };
 
   useEffect(() => {
+    if (!canViewStudents) return;
     const fetchEscolas = async () => {
       try {
         const res = await fetch(`${baseApiUrl}/graphql`, {
@@ -78,7 +81,7 @@ function AlunoPage(props) {
     };
     fetchEscolas();
     fetchClasses();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [canViewStudents]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const query = `query GetAlunos(
     $first: Int, $offset: Int,
@@ -122,7 +125,6 @@ function AlunoPage(props) {
           distrito { id name }
           localidade { id name }
           escola { id nome }
-          escolaActual { id nome }
           escolaridadeActual
           classe { id nome }
           classeQueFrequenta { id nome }
@@ -182,7 +184,6 @@ function AlunoPage(props) {
       distrito: aluno.distrito?.name || "",
       localidade: aluno.localidade?.name || "",
       escola: aluno.escola?.nome || "",
-      escolaActual: aluno.escolaActual?.nome || "",
       escolaridadeActual: aluno.escolaridadeActual || "",
       classe: aluno.classe?.nome || "",
       classeQueFrequenta: aluno.classeQueFrequenta?.nome || "",
@@ -288,13 +289,9 @@ function AlunoPage(props) {
 
     const handleChange = (field) => (event) => {
       const value = event.target.value;
-      const base = Array.isArray(filters)
-        ? filters
-        : Object.entries(filters || {})
-            .filter(([, v]) => v && v.value !== undefined && v.value !== "" && v.value != null)
-            .map(([k, v]) => ({ id: k, value: v.value }));
-      const next = base.filter((f) => f.id !== field);
-      if (value !== "" && value != null) next.push({ id: field, value });
+      const next = { ...filters };
+      if (value === "" || value == null) delete next[field];
+      else next[field] = { value };
       onChangeFilters(next);
     };
 
@@ -354,8 +351,8 @@ function AlunoPage(props) {
           <TextField
             fullWidth
             label={formatMessage(intl, "prl", "aluno.filterIdDaCrianca")}
-            value={filters.idDaCrianca?.value || ""}
-            onChange={handleChange("idDaCrianca")}
+            value={filters.idDaCrianca_Icontains?.value || ""}
+            onChange={handleChange("idDaCrianca_Icontains")}
             variant="outlined"
             size="small"
           />
@@ -458,6 +455,14 @@ function AlunoPage(props) {
       </Grid>
     );
   };
+
+  if (!canViewStudents) {
+    return (
+      <div className={classes.page}>
+        {formatMessage(intl, "prl", "permissionDenied")}
+      </div>
+    );
+  }
 
   return (
     <div className={classes.page}>

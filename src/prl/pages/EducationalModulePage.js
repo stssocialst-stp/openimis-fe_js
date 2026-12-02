@@ -12,8 +12,12 @@ import VisibilityIcon from "@material-ui/icons/Visibility";
 import DeleteIcon from "@material-ui/icons/Delete";
 import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, withTooltip } from "@stssocialst-stp/fe-core";
 import PrlSearcher from "../components/PrlSearcher";
-import { PRL_ROUTE_EDUCATIONAL_MODULE_FORM } from "../constants";
-import { faltasLabelMap } from "../../helpers/constants";
+import {
+  PRL_ROUTE_EDUCATIONAL_MODULE_FORM,
+  RIGHT_ALUNO_MANAGE,
+  RIGHT_ATTENDANCE_MANAGE,
+  RIGHT_PRL_VIEW,
+} from "../constants";
 
 const styles = (theme) => ({
   page: theme.page,
@@ -23,6 +27,10 @@ const styles = (theme) => ({
 
 function EducationalModulePage(props) {
   const { classes, intl, rights, history } = props;
+  const canManageAttendance = rights.includes(RIGHT_ATTENDANCE_MANAGE)
+    || rights.includes(RIGHT_ALUNO_MANAGE);
+  const canViewAttendance = rights.includes(RIGHT_PRL_VIEW) || canManageAttendance;
+  const canDeleteAttendance = rights.includes(RIGHT_ALUNO_MANAGE);
 
   const [escolasAPI, setEscolasAPI] = useState([]);
   const [classesAPI, setClassesAPI] = useState([]);
@@ -59,6 +67,7 @@ function EducationalModulePage(props) {
   };
 
   useEffect(() => {
+    if (!canViewAttendance) return;
     const fetchEscolas = async () => {
       try {
         const json = await gqlFetch(`query { escolas(ativo: true, orderBy: ["nome"]) { edges { node { id nome distrito { id name } localidade { id name } } } } }`);
@@ -73,30 +82,28 @@ function EducationalModulePage(props) {
     };
     fetchEscolas();
     fetchClasses();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [canViewAttendance]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const query = `query GetModulosEducacionais(
     $first: Int, $offset: Int,
-    $nome_Icontains: String,
+    $search: String,
     $sexo: ModuloEducacionalSexo,
     $escolaId: String,
     $classeQueFrequentaId: String,
     $anoRegisto: Int,
     $distritoId: String,
-    $localidadeId: String,
-    $faixaDeFaltas: ModuloEducacionalFaixaDeFaltas
+    $localidadeId: String
   ) {
     modulosEducacionais(
       first: $first
       offset: $offset
-      nome_Icontains: $nome_Icontains
+      search: $search
       sexo: $sexo
       escolaId: $escolaId
       classeQueFrequentaId: $classeQueFrequentaId
       anoRegisto: $anoRegisto
       distritoId: $distritoId
       localidadeId: $localidadeId
-      faixaDeFaltas: $faixaDeFaltas
     ) {
       edges {
         node {
@@ -120,11 +127,10 @@ function EducationalModulePage(props) {
           classe { id nome }
           classeQueFrequenta { id nome }
           dadosEscolaresCorrectos
-          aproveitamentoPrimeiroTrimestre
-          faixaDeFaltas
           disciplinas {
             disciplina { id nome nivel }
             tipo
+            numeroDeFaltas
           }
           observacoes
           sexo
@@ -160,6 +166,10 @@ function EducationalModulePage(props) {
 
       const discList = module.disciplinas || [];
       const discNames = discList.map(d => d?.disciplina?.nome).filter(Boolean).join(", ");
+      const totalAbsences = discList.reduce(
+        (total, discipline) => total + (Number(discipline?.numeroDeFaltas) || 0),
+        0
+      );
 
       return {
         id: module.id,
@@ -168,7 +178,7 @@ function EducationalModulePage(props) {
         ano: module.anoRegisto || "-",
         escolaActual: module.escolaActual?.nome || "",
         disciplinas: discNames || "-",
-        faixaDeFaltas: module.faixaDeFaltas || "-",
+        numeroDeFaltas: totalAbsences,
       };
     });
     return mappedData;
@@ -214,7 +224,7 @@ function EducationalModulePage(props) {
     (item) => item.ano,
     (item) => item.escolaActual,
     (item) => item.disciplinas,
-    (item) => faltasLabelMap[item.faixaDeFaltas] || item.faixaDeFaltas || "-",
+    (item) => item.numeroDeFaltas,
     (item) => (
       <div style={{ display: 'flex', justifyContent: 'center' }}>
         <Tooltip title={formatMessage(intl, "prl", "button.view")}>
@@ -222,16 +232,20 @@ function EducationalModulePage(props) {
             <VisibilityIcon fontSize="small" />
           </IconButton>
         </Tooltip>
-        <Tooltip title={formatMessage(intl, "prl", "button.edit")}>
-          <IconButton size="small" className={classes.actionIcon} onClick={() => handleEdit(item)}>
-            <EditIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
-        <Tooltip title={formatMessage(intl, "prl", "button.delete")}>
-          <IconButton size="small" className={classes.actionIcon} onClick={() => handleDelete(item)}>
-            <DeleteIcon fontSize="small" />
-          </IconButton>
-        </Tooltip>
+        {canManageAttendance && (
+          <Tooltip title={formatMessage(intl, "prl", "button.edit")}>
+            <IconButton size="small" className={classes.actionIcon} onClick={() => handleEdit(item)}>
+              <EditIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        )}
+        {canDeleteAttendance && (
+          <Tooltip title={formatMessage(intl, "prl", "button.delete")}>
+            <IconButton size="small" className={classes.actionIcon} onClick={() => handleDelete(item)}>
+              <DeleteIcon fontSize="small" />
+            </IconButton>
+          </Tooltip>
+        )}
       </div>
     ),
   ];
@@ -241,6 +255,7 @@ function EducationalModulePage(props) {
     ["ano", true],
     ["escolaActual", true],
     ["disciplinas", false],
+    ["numeroDeFaltas", true],
     null,
   ];
 
@@ -291,18 +306,14 @@ function EducationalModulePage(props) {
       else delete newFilters.localidadeId;
       onChangeFilters(newFilters);
     };
-    const hasManageRight = rights.includes(159061); // RIGHT_ALUNO_MANAGE
-    console.debug("DEBUG: EducationalModulePage - User Rights:", rights);
-    console.debug("DEBUG: EducationalModulePage - Has RIGHT_ALUNO_MANAGE (159061):", hasManageRight);
-
     return (
       <Grid container spacing={2}>
         <Grid item xs={12} sm={4}>
           <TextField
             fullWidth
             label={formatMessage(intl, "prl", "educationalModule.filterAluno")}
-            value={filters.nome?.value || ""}
-            onChange={handleChange("nome")}
+            value={filters.search?.value || ""}
+            onChange={handleChange("search")}
             variant="outlined"
             size="small"
           />
@@ -375,21 +386,6 @@ function EducationalModulePage(props) {
           </FormControl>
         </Grid>
         <Grid item xs={12} sm={4}>
-          <FormControl fullWidth size="small" variant="outlined">
-            <InputLabel>{formatMessage(intl, "prl", "educationalModule.filterFaixaFaltas")}</InputLabel>
-            <Select
-              value={filters.faixaDeFaltas?.value || ""}
-              onChange={handleChange("faixaDeFaltas")}
-              label={formatMessage(intl, "prl", "educationalModule.filterFaixaFaltas")}
-            >
-              <MenuItem value="">{formatMessage(intl, "prl", "filter.all")}</MenuItem>
-              <MenuItem value="low">Pouca falta</MenuItem>
-              <MenuItem value="medium">Falta moderada</MenuItem>
-              <MenuItem value="high">Muita falta</MenuItem>
-            </Select>
-          </FormControl>
-        </Grid>
-        <Grid item xs={12} sm={4}>
           <TextField
             fullWidth
             type="number"
@@ -416,22 +412,27 @@ function EducationalModulePage(props) {
     <div className={classes.page}>
       <Helmet title={formatMessage(intl, "prl", "title.educationalModule")} />
 
-      <PrlSearcher
-        FilterPane={FilterPane}
-        headers={headers}
-        itemFormatters={itemFormatters}
-        sorts={sorts}
-        fetch={fetchModules}
-        rights={rights}
-      />
-
-      {withTooltip(
+      {!canViewAttendance ? (
+        <div style={{ margin: 16 }}>{formatMessage(intl, "prl", "permissionDenied")}</div>
+      ) : (
+        <>
+          <PrlSearcher
+            FilterPane={FilterPane}
+            headers={headers}
+            itemFormatters={itemFormatters}
+            sorts={sorts}
+            fetch={fetchModules}
+            rights={rights}
+          />
+          {canManageAttendance && withTooltip(
         <div className={classes.fab}>
           <Fab color="primary" onClick={handleAdd}>
             <AddIcon />
           </Fab>
         </div>,
         formatMessage(intl, "prl", "button.add")
+          )}
+        </>
       )}
     </div>
   );

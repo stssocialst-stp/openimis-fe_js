@@ -15,9 +15,14 @@ import {
   PARAMS_ROUTE_TICKET_PRIORITY,
   PARAMS_ROUTE_ROLE,
 } from "../constants";
+import { RIGHT_ALUNO_MANAGE, RIGHT_ATTENDANCE_MANAGE } from "../../prl/constants";
 
 function ParametrizacoesMenu(props) {
-  const { intl } = props;
+  const { intl, rights } = props;
+
+  if (rights.includes(RIGHT_ATTENDANCE_MANAGE) && !rights.includes(RIGHT_ALUNO_MANAGE)) {
+    return null;
+  }
 
   const entries = [
     {

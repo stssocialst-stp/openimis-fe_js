@@ -9,7 +9,7 @@ import {
 import ChevronLeftIcon from "@material-ui/icons/ChevronLeft";
 import SaveIcon from "@material-ui/icons/Save";
 import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, PublishedComponent } from "@stssocialst-stp/fe-core";
-import { PRL_ROUTE_ALUNO, RIGHT_ALUNO_MANAGE } from "../constants";
+import { PRL_ROUTE_ALUNO, RIGHT_ALUNO_MANAGE, RIGHT_PRL_VIEW } from "../constants";
 import { escolaridadeList, sexoList } from "../../helpers/constants";
 
 const styles = (theme) => ({
@@ -46,6 +46,7 @@ const styles = (theme) => ({
 function AlunoFormPage(props) {
   const { classes, intl, history, location, rights } = props;
   const canManageAluno = rights.includes(RIGHT_ALUNO_MANAGE);
+  const canViewAluno = rights.includes(RIGHT_PRL_VIEW) || canManageAluno;
   const [loading, setLoading] = useState(false);
   const [useExistingIndividual, setUseExistingIndividual] = useState(false);
   const [formData, setFormData] = useState({
@@ -81,6 +82,7 @@ function AlunoFormPage(props) {
   const alunoId = queryParams.get('id');
   const isView = !!alunoId && !queryParams.get('edit');
   const isEdit = !!alunoId && !!queryParams.get('edit');
+  const canOpenForm = canViewAluno && (isView || canManageAluno);
 
   const getCookie = (name) => {
     let cookieValue = null;
@@ -195,6 +197,7 @@ function AlunoFormPage(props) {
   };
 
   useEffect(() => {
+    if (!canOpenForm) return;
     fetchDistricts();
     fetchLocalities();
     fetchEscolas();
@@ -233,12 +236,7 @@ function AlunoFormPage(props) {
       })();
     }
     // eslint-disable-next-line
-  }, []);
-
-  // Permission check after all hooks
-  if (!isView && !canManageAluno) {
-    return null;
-  }
+  }, [canOpenForm, alunoId]);
 
   const handleChange = (field) => (event) => {
     const value = event.target.type === 'checkbox' ? event.target.checked : event.target.value;
@@ -328,6 +326,19 @@ function AlunoFormPage(props) {
     : isView
       ? "title.viewAluno"
       : "title.createAluno";
+
+  if (!canOpenForm) {
+    return (
+      <div className={classes.page}>
+        <Paper className={classes.paper}>
+          <Typography>{formatMessage(intl, "prl", "permissionDenied")}</Typography>
+          <Button onClick={handleBack} style={{ marginTop: 16 }}>
+            {formatMessage(intl, "prl", "button.back")}
+          </Button>
+        </Paper>
+      </div>
+    );
+  }
 
   return (
     <div className={classes.page}>

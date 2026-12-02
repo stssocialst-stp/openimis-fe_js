@@ -24,8 +24,10 @@ const styles = (theme) => ({
     borderRadius: 8,
   },
   disciplinasGroup: {
-    columns: 2,
-    "@media (max-width: 600px)": { columns: 1 },
+    display: "grid",
+    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+    gap: theme.spacing(1),
+    "@media (max-width: 600px)": { gridTemplateColumns: "1fr" },
   },
 });
 
@@ -43,11 +45,11 @@ const DISCIPLINAS_QUERY = `query GetDisciplinas {
 }`;
 
 const CREATE_MUTATION = `mutation CreateClasse($input: CreateClasseMutationInput!) {
-  createClasse(input: $input) { clientMutationId internalId }
+  createClasse(input: $input) { clientMutationId internalId errors { message } }
 }`;
 
 const UPDATE_MUTATION = `mutation UpdateClasse($input: UpdateClasseMutationInput!) {
-  updateClasse(input: $input) { clientMutationId internalId }
+  updateClasse(input: $input) { clientMutationId internalId errors { message } }
 }`;
 
 const NIVEL_LABELS = {
@@ -69,7 +71,7 @@ function ClasseFormPage(props) {
     nivel: "EP1",
     ordem: 1,
     ativo: true,
-    disciplinasIds: [],
+    disciplinas: [],
   });
   const [disciplinasAPI, setDisciplinasAPI] = useState([]);
   const [saving, setSaving] = useState(false);
@@ -98,7 +100,12 @@ function ClasseFormPage(props) {
       nivel: d.nivel ?? "EP1",
       ordem: d.ordem ?? 1,
       ativo: d.ativo ?? true,
-      disciplinasIds: (d.disciplinasAssociadas?.edges || []).map((e) => e.node.disciplina.id),
+      disciplinas: (d.disciplinasAssociadas?.edges || []).map((e) => ({
+        disciplinaId: e.node.disciplina.id,
+        quantidadeFaltasAceitaveis: e.node.quantidadeFaltasAceitaveis == null
+          ? ""
+          : String(e.node.quantidadeFaltasAceitaveis),
+      })),
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -107,16 +114,76 @@ function ClasseFormPage(props) {
 
   const handleDisciplinaToggle = (disciplinaId) => (e) => {
     setForm((f) => {
-      const ids = f.disciplinasIds || [];
+      const disciplinas = f.disciplinas || [];
       if (e.target.checked) {
-        return { ...f, disciplinasIds: [...ids, disciplinaId] };
+        return { ...f, disciplinas: [...disciplinas, { disciplinaId, quantidadeFaltasAceitaveis: "" }] };
       } else {
-        return { ...f, disciplinasIds: ids.filter((d) => d !== disciplinaId) };
+        return { ...f, disciplinas: disciplinas.filter((d) => d.disciplinaId !== disciplinaId) };
       }
     });
   };
 
+  const handleDisciplinaLimitChange = (disciplinaId) => (e) => {
+    const quantidadeFaltasAceitaveis = e.target.value;
+    setForm((f) => ({
+      ...f,
+      disciplinas: f.disciplinas.map((disciplina) => (
+        disciplina.disciplinaId === disciplinaId
+          ? { ...disciplina, quantidadeFaltasAceitaveis }
+          : disciplina
+      )),
+    }));
+  };
+
+  const isInvalidDisciplineLimit = (value) => (
+    value !== ""
+    && (!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value)))
+  );
+  const hasInvalidDisciplineLimit = form.disciplinas.some(
+    ({ quantidadeFaltasAceitaveis }) => isInvalidDisciplineLimit(quantidadeFaltasAceitaveis)
+  );
+
+  const renderDiscipline = (disciplina) => {
+    const association = form.disciplinas.find((item) => item.disciplinaId === disciplina.id);
+    const limit = association?.quantidadeFaltasAceitaveis ?? "";
+    return (
+      <Grid container spacing={1} alignItems="center" key={disciplina.id}>
+        <Grid item xs={7}>
+          <FormControlLabel
+            control={
+              <Checkbox
+                color="primary"
+                checked={!!association}
+                onChange={handleDisciplinaToggle(disciplina.id)}
+              />
+            }
+            label={`${disciplina.nome}${disciplina.quantidadeFaltasAceitaveis == null
+              ? ""
+              : ` (${formatMessage(intl, "params", "classe.disciplina.defaultLimit")}: ${disciplina.quantidadeFaltasAceitaveis})`}`}
+          />
+        </Grid>
+        <Grid item xs={5}>
+          {association && (
+            <TextField
+              fullWidth
+              type="number"
+              label={formatMessage(intl, "params", "classe.disciplina.limit")}
+              value={limit}
+              onChange={handleDisciplinaLimitChange(disciplina.id)}
+              variant="outlined"
+              size="small"
+              error={isInvalidDisciplineLimit(limit)}
+              helperText={formatMessage(intl, "params", "classe.disciplina.limitHelper")}
+              inputProps={{ min: 0, step: 1 }}
+            />
+          )}
+        </Grid>
+      </Grid>
+    );
+  };
+
   const handleSave = async () => {
+    if (hasInvalidDisciplineLimit) return;
     setSaving(true);
     try {
       const input = {
@@ -126,17 +193,32 @@ function ClasseFormPage(props) {
         nivel: form.nivel,
         ordem: parseInt(form.ordem) || 1,
         ativo: form.ativo,
-        disciplinasIds: form.disciplinasIds,
+        disciplinas: form.disciplinas.map(({ disciplinaId, quantidadeFaltasAceitaveis }) => ({
+          disciplinaId,
+          ...(quantidadeFaltasAceitaveis === ""
+            ? {}
+            : { quantidadeFaltasAceitaveis: Number(quantidadeFaltasAceitaveis) }),
+        })),
       };
-      await fetch(`${baseApiUrl}/graphql`, {
+      const response = await fetch(`${baseApiUrl}/graphql`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-CSRFToken": getCookie("csrftoken"), ...apiHeaders() },
         body: JSON.stringify({ query: isEdit ? UPDATE_MUTATION : CREATE_MUTATION, variables: { input } }),
       });
+      if (!response.ok) throw new Error(`Request failed (${response.status})`);
+      const result = await response.json();
+      const resultKey = isEdit ? "updateClasse" : "createClasse";
+      if (result.errors?.length) throw new Error(result.errors[0].message);
+      const mutationResult = result.data?.[resultKey];
+      const mutationErrors = mutationResult?.errors?.map((error) => error.message).filter(Boolean) ?? [];
+      if (mutationErrors.length) throw new Error(mutationErrors.join("; "));
+      if (!mutationResult?.internalId) {
+        throw new Error(formatMessage(intl, "params", "classe.saveFailed"));
+      }
       history.push(`/${PARAMS_ROUTE_CLASSE}`);
     } catch (e) {
       console.error(e);
-      alert("Erro ao guardar: " + e.message);
+      alert(`${formatMessage(intl, "params", "classe.saveError")}: ${e.message}`);
     } finally {
       setSaving(false);
     }
@@ -237,23 +319,7 @@ function ClasseFormPage(props) {
                 {formatMessage(intl, "params", "disciplina.nivel.basica")}
               </Typography>
               <FormGroup className={classes.disciplinasGroup}>
-                {disciplinasBasicas.map((d) => (
-                  <FormControlLabel
-                    key={d.id}
-                    control={
-                      <Checkbox
-                        color="primary"
-                        checked={form.disciplinasIds.includes(d.id)}
-                        onChange={handleDisciplinaToggle(d.id)}
-                      />
-                    }
-                    label={
-                      d.quantidadeFaltasAceitaveis
-                        ? `${d.nome} (máx. ${d.quantidadeFaltasAceitaveis} faltas)`
-                        : d.nome
-                    }
-                  />
-                ))}
+                {disciplinasBasicas.map(renderDiscipline)}
               </FormGroup>
             </>
           )}
@@ -263,23 +329,7 @@ function ClasseFormPage(props) {
                 {formatMessage(intl, "params", "disciplina.nivel.avancada")}
               </Typography>
               <FormGroup className={classes.disciplinasGroup}>
-                {disciplinasAvancadas.map((d) => (
-                  <FormControlLabel
-                    key={d.id}
-                    control={
-                      <Checkbox
-                        color="primary"
-                        checked={form.disciplinasIds.includes(d.id)}
-                        onChange={handleDisciplinaToggle(d.id)}
-                      />
-                    }
-                    label={
-                      d.quantidadeFaltasAceitaveis
-                        ? `${d.nome} (máx. ${d.quantidadeFaltasAceitaveis} faltas)`
-                        : d.nome
-                    }
-                  />
-                ))}
+                {disciplinasAvancadas.map(renderDiscipline)}
               </FormGroup>
             </>
           )}
@@ -303,7 +353,7 @@ function ClasseFormPage(props) {
             color="primary"
             startIcon={<SaveIcon />}
             onClick={handleSave}
-            disabled={saving || !form.nome || !form.codigo || !form.nivel}
+            disabled={saving || hasInvalidDisciplineLimit || !form.nome || !form.codigo || !form.nivel}
           >
             {formatMessage(intl, "params", "button.save")}
           </Button>
