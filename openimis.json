@@ -28,7 +28,7 @@
   "modules": [
     {
       "name": "CoreModule",
-      "npm": "@stssocialst-stp/fe-core@^1.4.0"
+      "npm": "@stssocialst-stp/fe-core@https://github.com/stssocialst-stp/openimis-fe-core_js/releases/download/v1.4.2/stssocialst-stp-fe-core-1.4.2.tgz"
     },
     {
       "name": "IndividualModule",
@@ -44,7 +44,7 @@
     },
     {
       "name": "InvoiceModule",
-      "npm": "@stssocialst-stp/fe-invoice@^0.1.0"
+      "npm": "@stssocialst-stp/fe-invoice@https://github.com/stssocialst-stp/openimis-fe-invoice_js/releases/download/v0.1.0/stssocialst-stp-fe-invoice-0.1.0.tgz"
     },
     {
       "name": "GrievanceSocialProtectionModule",
@@ -52,7 +52,7 @@
     },
     {
       "name": "HomeModule",
-      "npm": "@stssocialst-stp/fe-home@^1.4.3"
+      "npm": "@stssocialst-stp/fe-home@https://github.com/stssocialst-stp/openimis-fe-home_js/releases/download/v1.4.3/stssocialst-stp-fe-home-1.4.3.tgz"
     },
     {
       "name": "LocationModule",
@@ -72,7 +72,7 @@
     },
     {
       "name": "CalculationModule",
-      "npm": "@stssocialst-stp/fe-calculation@^1.0.2"
+      "npm": "@stssocialst-stp/fe-calculation@https://github.com/stssocialst-stp/openimis-fe-calculation_js/releases/download/v1.0.2/stssocialst-stp-fe-calculation-1.0.2.tgz"
     },
     {
       "name": "PolicyHolderModule",
@@ -80,11 +80,11 @@
     },
     {
       "name": "ContributionPlanModule",
-      "npm": "@stssocialst-stp/fe-contribution_plan@^1.0.3"
+      "npm": "@stssocialst-stp/fe-contribution_plan@https://github.com/stssocialst-stp/openimis-fe-contribution_plan_js/releases/download/v1.0.3/stssocialst-stp-fe-contribution_plan-1.0.3.tgz"
     },
     {
       "name": "PaymentCycleModule",
-      "npm": "@stssocialst-stp/fe-payment_cycle@^1.2.0-rc1"
+      "npm": "@stssocialst-stp/fe-payment_cycle@https://github.com/stssocialst-stp/openimis-fe-payment_cycle_js/releases/download/v1.2.0-rc1/stssocialst-stp-fe-payment_cycle-1.2.0-rc1.tgz"
     },
     {
       "name": "ContractModule",
@@ -92,7 +92,7 @@
     },
     {
       "name": "TasksManagementModule",
-      "npm": "@stssocialst-stp/fe-tasks_management@^1.0.2"
+      "npm": "@stssocialst-stp/fe-tasks_management@https://github.com/stssocialst-stp/openimis-fe-tasks_management_js/releases/download/v1.0.2/stssocialst-stp-fe-tasks_management-1.0.2.tgz"
     },
     {
       "name": "CoreMISLanguageModule",
@@ -108,7 +108,7 @@
     },
     {
       "name": "AdminModule",
-      "npm": "@stssocialst-stp/fe-admin@^1.3.0"
+      "npm": "@stssocialst-stp/fe-admin@https://github.com/stssocialst-stp/openimis-fe-admin_js/releases/download/v1.3.3/stssocialst-stp-fe-admin-1.3.3.tgz"
     },
     {
       "name": "LanguagePtModule",
