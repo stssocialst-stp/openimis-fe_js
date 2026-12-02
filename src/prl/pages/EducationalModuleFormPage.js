@@ -846,25 +846,24 @@ function EducationalModuleFormPage(props) {
                 </FormControl>
               </Grid>
 
-              <Grid container spacing={2}>
-                <Grid item xs={12} sm={6}>
-                  <FormControl fullWidth disabled className={selectedAluno?.classeQueFrequenta ? classes.autoFilledField : ""}>
-                    <InputLabel>Classe que Frequenta</InputLabel>
-                    <Select value={formData.classeQueFrequenta} onChange={handleChange("classeQueFrequenta")} label="Classe que Frequenta" disabled>
-                      <MenuItem value="">—</MenuItem>
-                      {classesAPI.map((c) => <MenuItem key={c.id} value={c.id}>{c.nome}</MenuItem>)}
-                    </Select>
-                  </FormControl>
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <FormControl fullWidth disabled className={selectedAluno?.classe ? classes.autoFilledField : ""}>
-                    <InputLabel>Classe</InputLabel>
-                    <Select value={formData.classe} onChange={handleChange("classe")} label="Classe" disabled>
-                      <MenuItem value="">—</MenuItem>
-                      {classesAPI.map((c) => <MenuItem key={c.id} value={c.id}>{c.nome}</MenuItem>)}
-                    </Select>
-                  </FormControl>
-                </Grid>
+              <Grid item xs={12} sm={6}>
+                <FormControl fullWidth disabled className={selectedAluno?.classeQueFrequenta ? classes.autoFilledField : ""}>
+                  <InputLabel>Classe que Frequenta</InputLabel>
+                  <Select value={formData.classeQueFrequenta} onChange={handleChange("classeQueFrequenta")} label="Classe que Frequenta" disabled>
+                    <MenuItem value="">—</MenuItem>
+                    {classesAPI.map((c) => <MenuItem key={c.id} value={c.id}>{c.nome}</MenuItem>)}
+                  </Select>
+                </FormControl>
+              </Grid>
+              
+              <Grid item xs={12} sm={6}>
+                <FormControl fullWidth disabled className={selectedAluno?.classe ? classes.autoFilledField : ""}>
+                  <InputLabel>Classe</InputLabel>
+                  <Select value={formData.classe} onChange={handleChange("classe")} label="Classe" disabled>
+                    <MenuItem value="">—</MenuItem>
+                    {classesAPI.map((c) => <MenuItem key={c.id} value={c.id}>{c.nome}</MenuItem>)}
+                  </Select>
+                </FormControl>
               </Grid>
             </Grid>
           </div>
