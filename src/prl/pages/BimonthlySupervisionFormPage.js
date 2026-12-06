@@ -10,7 +10,7 @@ import ChevronLeftIcon from "@material-ui/icons/ChevronLeft";
 import SaveIcon from "@material-ui/icons/Save";
 import DeleteIcon from "@material-ui/icons/Delete";
 import AddIcon from "@material-ui/icons/Add";
-import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, PublishedComponent } from "@stssocialst-stp/fe-core";
+import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, PublishedComponent, useToast } from "@stssocialst-stp/fe-core";
 
 const styles = (theme) => ({
   page: theme.page,
@@ -85,6 +85,7 @@ const DEFAULT_AGENDA_ITEMS = [
 ];
 
 function BimonthlySupervisionFormPage(props) {
+  const { showSuccess, showError } = useToast();
   const { classes, intl, history, location } = props;
   const isView = location.state?.isView || false;
   const initialData = location.state?.data || null;
@@ -378,15 +379,15 @@ function BimonthlySupervisionFormPage(props) {
   const handleSave = async () => {
     try {
       if (!formData.dataReuniao) {
-        alert('Por favor, preencha a data da reunião.');
+        showError('Por favor, preencha a data da reunião.');
         return;
       }
       if (!formData.coordenadorNacionalId) {
-        alert('Por favor, preencha o coordenador nacional.');
+        showError('Por favor, preencha o coordenador nacional.');
         return;
       }
       if (!formData.horario) {
-        alert('Por favor, preencha o horário da reunião.');
+        showError('Por favor, preencha o horário da reunião.');
         return;
       }
 
@@ -437,11 +438,11 @@ function BimonthlySupervisionFormPage(props) {
         handleBack();
       } else if (result.errors) {
         console.error('Error saving supervision:', result.errors);
-        alert('Erro ao salvar: ' + result.errors[0].message);
+        showError('Erro ao salvar: ' + result.errors[0].message);
       }
     } catch (error) {
       console.error('Error in handleSave:', error);
-      alert('Erro ao salvar: ' + error.message);
+      showError('Erro ao salvar: ' + error.message);
     } finally {
       setLoading(false);
     }

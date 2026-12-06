@@ -7,7 +7,7 @@ import {
 import ChevronLeftIcon from "@material-ui/icons/ChevronLeft";
 import SaveIcon from "@material-ui/icons/Save";
 import DeleteIcon from "@material-ui/icons/Delete";
-import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders } from "@stssocialst-stp/fe-core";
+import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, useToast } from "@stssocialst-stp/fe-core";
 import { PRL_ROUTE_ATTENDANCE, PRL_ROUTE_ATTENDANCE_FORM } from "../constants";
 import AddIcon from "@material-ui/icons/Add";
 
@@ -40,6 +40,7 @@ const ESTADO_OPTIONS = [
 ];
 
 function AttendanceEditPage(props) {
+  const { showSuccess, showError } = useToast();
   const { classes, intl, history, location } = props;
   const readOnly = location?.state?.readOnly || false;
   const initialData = location?.state?.data || null;
@@ -592,17 +593,17 @@ function AttendanceEditPage(props) {
     try {
       // Validar campos obrigatórios
       if (!formData.sessaoId) {
-        alert(formatMessage(intl, "prl", "attendance.selectSessionMessage"));
+        showError(formatMessage(intl, "prl", "attendance.selectSessionMessage"));
         return;
       }
 
       if (presencas.length === 0) {
-        alert(formatMessage(intl, "prl", "attendance.noFamiliesMessage"));
+        showError(formatMessage(intl, "prl", "attendance.noFamiliesMessage"));
         return;
       }
 
       if (!formData.formador) {
-        alert(formatMessage(intl, "prl", "attendance.selectFormadorMessage"));
+        showError(formatMessage(intl, "prl", "attendance.selectFormadorMessage"));
         return;
       }
 
@@ -610,11 +611,11 @@ function AttendanceEditPage(props) {
       for (let presenca of presencas) {
         if (presenca.estado === 'ENCA') {
           if (!presenca.codigoEncaminhamento) {
-            alert(formatMessage(intl, "prl", "attendance.codigoEncaminhamentoRequired"));
+            showError(formatMessage(intl, "prl", "attendance.codigoEncaminhamentoRequired"));
             return;
           }
           if (!presenca.tipoEncaminhamentoId) {
-            alert(formatMessage(intl, "prl", "attendance.institutionNameRequired"));
+            showError(formatMessage(intl, "prl", "attendance.institutionNameRequired"));
             return;
           }
         }
@@ -668,11 +669,11 @@ function AttendanceEditPage(props) {
         handleBack();
       } else if (result.errors) {
         console.error('Error saving attendance:', result.errors);
-        alert(formatMessage(intl, "prl", "attendance.saveError") + ': ' + result.errors[0].message);
+        showError(formatMessage(intl, "prl", "attendance.saveError") + ': ' + result.errors[0].message);
       }
     } catch (error) {
       console.error('Error in handleSave:', error);
-      alert(formatMessage(intl, "prl", "attendance.error") + ': ' + error.message);
+      showError(formatMessage(intl, "prl", "attendance.error") + ': ' + error.message);
     } finally {
       setLoading(false);
     }

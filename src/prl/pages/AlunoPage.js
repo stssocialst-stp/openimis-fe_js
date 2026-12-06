@@ -10,7 +10,7 @@ import AddIcon from "@material-ui/icons/Add";
 import VisibilityIcon from "@material-ui/icons/Visibility";
 import EditIcon from "@material-ui/icons/Edit";
 import DeleteIcon from "@material-ui/icons/Delete";
-import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, withTooltip } from "@stssocialst-stp/fe-core";
+import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, withTooltip, useToast, useConfirm } from "@stssocialst-stp/fe-core";
 import PrlSearcher from "../components/PrlSearcher";
 import {
   PRL_ROUTE_ALUNO_FORM,
@@ -214,13 +214,22 @@ function AlunoPage(props) {
     history.push(`/${PRL_ROUTE_ALUNO_FORM}?id=${item.id}&edit=true`);
   };
 
+  const { showSuccess, showError } = useToast();
+  const confirm = useConfirm();
+  const [refreshKey, setRefreshKey] = useState(0);
+
   const handleDelete = async (item) => {
-    if (!window.confirm(formatMessage(intl, "prl", "aluno.confirmDelete") || "Tem certeza que deseja eliminar este aluno?")) return;
+    const confirmed = await confirm({
+      title: "Eliminar aluno",
+      message: formatMessage(intl, "prl", "aluno.confirmDelete") || "Tem certeza que deseja eliminar este aluno?",
+      destructive: true,
+    });
+    if (!confirmed) return;
     const mutation = `mutation deleteAluno($input: DeleteAlunoMutationInput!) {
       deleteAluno(input: $input) { internalId }
     }`;
     try {
-      await fetch(`${baseApiUrl}/graphql`, {
+      const response = await fetch(`${baseApiUrl}/graphql`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -229,10 +238,15 @@ function AlunoPage(props) {
         },
         body: JSON.stringify({ query: mutation, variables: { input: { id: item.id } } }),
       });
-      // Force re-render; PrlSearcher will re-fetch
-      window.location.reload();
+      const result = await response.json();
+      if (result.errors && result.errors.length > 0) {
+        showError(result.errors[0]?.message || "Erro ao eliminar aluno.");
+        return;
+      }
+      showSuccess("Aluno eliminado com sucesso.");
+      setRefreshKey((k) => k + 1);
     } catch (e) {
-      console.error('Erro ao eliminar aluno.', e);
+      showError(e.message || "Erro ao eliminar aluno.");
     }
   };
 
@@ -469,6 +483,7 @@ function AlunoPage(props) {
       <Helmet title={formatMessage(intl, "prl", "title.alunos")} />
 
       <PrlSearcher
+        key={refreshKey}
         FilterPane={FilterPane}
         headers={headers}
         itemFormatters={itemFormatters}

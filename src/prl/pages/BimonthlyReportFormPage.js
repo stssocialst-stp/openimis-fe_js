@@ -10,7 +10,7 @@ import ChevronLeftIcon from "@material-ui/icons/ChevronLeft";
 import SaveIcon from "@material-ui/icons/Save";
 import AddIcon from "@material-ui/icons/Add";
 import DeleteIcon from "@material-ui/icons/Delete";
-import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders } from "@stssocialst-stp/fe-core";
+import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, useToast } from "@stssocialst-stp/fe-core";
 import { PRL_ROUTE_BIMONTHLY_REPORT } from "../constants";
 
 const styles = (theme) => ({
@@ -111,6 +111,7 @@ const PERIODO_OPTIONS = [
 // ];
 
 function BimonthlyReportFormPage(props) {
+  const { showSuccess, showError } = useToast();
   const { classes, intl, history, location } = props;
   const readOnly = location?.state?.readOnly || false;
   const initialData = location?.state?.data || null;
@@ -462,7 +463,7 @@ function BimonthlyReportFormPage(props) {
       }
     } catch (error) {
       console.error('Error fetching report data:', error);
-      alert('Erro ao carregar dados do relatório: ' + error.message);
+      showError('Erro ao carregar dados do relatório: ' + error.message);
     }
   };
 
@@ -758,15 +759,15 @@ function BimonthlyReportFormPage(props) {
     try {
       // Validate required fields
       if (!formData.distritoId) {
-        alert('Por favor, selecione um distrito.');
+        showError('Por favor, selecione um distrito.');
         return;
       }
       if (!formData.periodo) {
-        alert('Por favor, selecione um período.');
+        showError('Por favor, selecione um período.');
         return;
       }
       if (formData.distritoId && !formData.coordenadorDistritalNome) {
-        alert('O distrito seleccionado não tem uma Coordenação Distrital activa. Configure-a antes de criar o relatório.');
+        showError('O distrito seleccionado não tem uma Coordenação Distrital activa. Configure-a antes de criar o relatório.');
         return;
       }
 
@@ -852,11 +853,11 @@ function BimonthlyReportFormPage(props) {
         handleBack();
       } else if (result.errors) {
         console.error('Error saving report:', result.errors);
-        alert('Erro ao salvar relatório: ' + result.errors[0].message);
+        showError('Erro ao salvar relatório: ' + result.errors[0].message);
       }
     } catch (error) {
       console.error('Error in handleSave:', error);
-      alert('Erro ao salvar: ' + error.message);
+      showError('Erro ao salvar: ' + error.message);
     } finally {
       setLoading(false);
     }
@@ -1450,7 +1451,7 @@ function BimonthlyReportFormPage(props) {
                         setSelectedPresencasIds(prev => prev.filter(id => id !== p.id));
                       } catch (e) {
                         console.error('Error removing encaminhamento:', e);
-                        alert('Erro ao remover encaminhamento.');
+                        showError('Erro ao remover encaminhamento.');
                       }
                     }}
                   >
@@ -1488,7 +1489,7 @@ function BimonthlyReportFormPage(props) {
                         setSelectedPresencasIds(prev => [...prev, p.id]);
                       } catch (e) {
                         console.error('Error adding encaminhamento:', e);
-                        alert('Erro ao adicionar encaminhamento.');
+                        showError('Erro ao adicionar encaminhamento.');
                       }
                     }}
                   >

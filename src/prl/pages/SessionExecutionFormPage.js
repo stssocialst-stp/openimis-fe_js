@@ -6,7 +6,7 @@ import {
 } from "@material-ui/core";
 import ChevronLeftIcon from "@material-ui/icons/ChevronLeft";
 import SaveIcon from "@material-ui/icons/Save";
-import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders } from "@stssocialst-stp/fe-core";
+import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, useToast } from "@stssocialst-stp/fe-core";
 import PracticesTable from "../components/PracticesTable";
 
 const styles = (theme) => ({
@@ -31,6 +31,7 @@ const styles = (theme) => ({
 });
 
 function SessionExecutionFormPage(props) {
+  const { showSuccess, showError } = useToast();
   const { classes, intl, history, location } = props;
   const viewData = location?.state?.data;
   const isViewMode = !!viewData;
@@ -535,11 +536,11 @@ function SessionExecutionFormPage(props) {
     try {
       // Validar campos obrigatórios
       if (!formData.sessaoId) {
-        alert('Por favor, selecione uma sessão.');
+        showError('Por favor, selecione uma sessão.');
         return;
       }
       if (!formData.formadorId) {
-        alert('Por favor, selecione um formador.');
+        showError('Por favor, selecione um formador.');
         return;
       }
 
@@ -577,11 +578,11 @@ function SessionExecutionFormPage(props) {
         handleBack();
       } else if (result.errors) {
         console.error('Error creating session execution:', result.errors);
-        alert('Erro ao criar execução de sessão: ' + result.errors[0].message);
+        showError('Erro ao criar execução de sessão: ' + result.errors[0].message);
       }
     } catch (error) {
       console.error('Error in handleSave:', error);
-      alert('Erro ao salvar: ' + error.message);
+      showError('Erro ao salvar: ' + error.message);
     } finally {
       setLoading(false);
     }

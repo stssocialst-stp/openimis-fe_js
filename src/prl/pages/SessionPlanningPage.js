@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { injectIntl } from "react-intl";
 import { connect } from "react-redux";
 import { withTheme, withStyles } from "@material-ui/core/styles";
@@ -8,7 +9,7 @@ import AddIcon from "@material-ui/icons/Add";
 import VisibilityIcon from "@material-ui/icons/Visibility";
 import EditIcon from "@material-ui/icons/Edit";
 import DeleteIcon from "@material-ui/icons/Delete";
-import { formatMessage, withModulesManager, Helmet, withTooltip, baseApiUrl, apiHeaders } from "@stssocialst-stp/fe-core";
+import { formatMessage, withModulesManager, Helmet, withTooltip, baseApiUrl, apiHeaders, useToast, useConfirm } from "@stssocialst-stp/fe-core";
 import PrlSearcher from "../components/PrlSearcher";
 import PrlFilter from "../components/PrlFilter";
 import { PRL_ROUTE_SESSION_PLANNING_FORM } from "../constants";
@@ -28,6 +29,9 @@ const STATUS_OPTIONS = [
 
 function SessionPlanningPage(props) {
   const { classes, intl, rights, history } = props;
+  const { showSuccess, showError } = useToast();
+  const confirm = useConfirm();
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const getCookie = (name) => {
     let cookieValue = null;
@@ -162,23 +166,35 @@ function SessionPlanningPage(props) {
   }`;
 
   const handleDelete = async (item) => {
-    const response = await fetch(`${baseApiUrl}/graphql`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRFToken': getCookie('csrftoken'),
-        ...apiHeaders(),
-      },
-      body: JSON.stringify({ query: deleteMutation, variables: { id: item.id } }),
+    const confirmed = await confirm({
+      title: "Eliminar planeamento",
+      message: "Tem certeza que deseja eliminar este planeamento de sessão?",
+      destructive: true,
     });
+    if (!confirmed) return;
 
-    const result = await response.json();
-    if (result.data) {
-      // Refresh the list or show success message
-      console.log('Session deleted successfully');
-      // You might need to trigger a refetch here
-    } else if (result.errors) {
-      console.error('Error deleting session:', result.errors);
+    try {
+      const response = await fetch(`${baseApiUrl}/graphql`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken'),
+          ...apiHeaders(),
+        },
+        body: JSON.stringify({ query: deleteMutation, variables: { id: item.id } }),
+      });
+
+      const result = await response.json();
+      if (result.errors && result.errors.length > 0) {
+        showError(result.errors[0]?.message || "Erro ao eliminar planeamento.");
+        return;
+      }
+      if (result.data) {
+        showSuccess("Planeamento eliminado com sucesso.");
+        setRefreshKey((k) => k + 1);
+      }
+    } catch (e) {
+      showError(e.message || "Erro ao eliminar planeamento.");
     }
   };
 
@@ -248,6 +264,7 @@ function SessionPlanningPage(props) {
       <Helmet title={formatMessage(intl, "prl", "title.sessionPlanning")} />
 
       <PrlSearcher
+        key={refreshKey}
         FilterPane={FilterPane}
         headers={headers}
         itemFormatters={itemFormatters}

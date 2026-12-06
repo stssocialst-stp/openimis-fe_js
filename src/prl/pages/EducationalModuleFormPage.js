@@ -9,7 +9,7 @@ import {
 import ChevronLeftIcon from "@material-ui/icons/ChevronLeft";
 import SaveIcon from "@material-ui/icons/Save";
 import AddIcon from "@material-ui/icons/Add";
-import { Autocomplete, formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, PublishedComponent } from "@stssocialst-stp/fe-core";
+import { Autocomplete, formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, PublishedComponent, useToast } from "@stssocialst-stp/fe-core";
 import {
   PRL_ROUTE_EDUCATIONAL_MODULE,
   PRL_ROUTE_ALUNO_FORM,
@@ -67,6 +67,7 @@ const decodeId = (globalId) => {
 };
 
 function EducationalModuleFormPage(props) {
+  const { showSuccess, showError } = useToast();
   const { classes, intl, history, location, rights } = props;
   const [loading, setLoading] = useState(false);
 
@@ -550,11 +551,11 @@ function EducationalModuleFormPage(props) {
       return isInvalid;
     });
     if (hasInvalidAttendance) {
-      alert(formatMessage(intl, "prl", "educationalModule.invalidAttendance"));
+      showError(formatMessage(intl, "prl", "educationalModule.invalidAttendance"));
       return;
     }
     if (isEdit && !formData.nome.trim()) {
-      alert(formatMessage(intl, "prl", "educationalModule.nameRequired"));
+      showError(formatMessage(intl, "prl", "educationalModule.nameRequired"));
       return;
     }
     setLoading(true);
@@ -603,12 +604,12 @@ function EducationalModuleFormPage(props) {
         const errorMsg = mutationErrors.join("; ")
           || result.errors?.[0]?.message
           || "Erro ao salvar. Verifique os dados e tente novamente.";
-        alert(errorMsg);
+        showError(errorMsg);
       } else {
         history.push(`/${PRL_ROUTE_EDUCATIONAL_MODULE}`);
       }
     } catch (error) {
-      alert('Erro ao salvar: ' + error.message);
+      showError('Erro ao salvar: ' + error.message);
     } finally {
       setLoading(false);
     }

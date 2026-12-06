@@ -10,7 +10,7 @@ import AddIcon from "@material-ui/icons/Add";
 import EditIcon from "@material-ui/icons/Edit";
 import VisibilityIcon from "@material-ui/icons/Visibility";
 import DeleteIcon from "@material-ui/icons/Delete";
-import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, withTooltip } from "@stssocialst-stp/fe-core";
+import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, withTooltip, useToast, useConfirm } from "@stssocialst-stp/fe-core";
 import PrlSearcher from "../components/PrlSearcher";
 import {
   PRL_ROUTE_EDUCATIONAL_MODULE_FORM,
@@ -206,15 +206,26 @@ function EducationalModulePage(props) {
     history.push(`/${PRL_ROUTE_EDUCATIONAL_MODULE_FORM}?id=${item.id}&edit=true`);
   };
 
+  const { showSuccess, showError } = useToast();
+  const confirm = useConfirm();
+  const [refreshKey, setRefreshKey] = useState(0);
+
   const handleDelete = async (item) => {
-    if (!window.confirm(formatMessage(intl, "prl", "aluno.confirmDelete") || "Tem certeza que deseja eliminar este registo?")) return;
+    const confirmed = await confirm({
+      title: "Eliminar registo",
+      message: formatMessage(intl, "prl", "aluno.confirmDelete") || "Tem certeza que deseja eliminar este registo?",
+      destructive: true,
+    });
+    if (!confirmed) return;
     const mutation = `mutation deleteModuloEducacional($input: DeleteModuloEducacionalMutationInput!) {
       deleteModuloEducacional(input: $input) { internalId clientMutationId }
     }`;
     try {
       await gqlFetch(mutation, { input: { id: item.id } });
+      showSuccess("Registo eliminado com sucesso.");
+      setRefreshKey((k) => k + 1);
     } catch (e) {
-      console.error('Erro ao deletar.', e);
+      showError(e.message || "Erro ao eliminar registo.");
     }
   };
 
@@ -417,6 +428,7 @@ function EducationalModulePage(props) {
       ) : (
         <>
           <PrlSearcher
+            key={refreshKey}
             FilterPane={FilterPane}
             headers={headers}
             itemFormatters={itemFormatters}

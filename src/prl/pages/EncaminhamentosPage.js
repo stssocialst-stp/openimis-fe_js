@@ -8,7 +8,7 @@ import AddIcon from "@material-ui/icons/Add";
 import VisibilityIcon from "@material-ui/icons/Visibility";
 import EditIcon from "@material-ui/icons/Edit";
 import DeleteIcon from "@material-ui/icons/Delete";
-import { formatMessage, withModulesManager, Helmet, withTooltip, baseApiUrl, apiHeaders } from "@stssocialst-stp/fe-core";
+import { formatMessage, withModulesManager, Helmet, withTooltip, baseApiUrl, apiHeaders, useToast, useConfirm } from "@stssocialst-stp/fe-core";
 import PrlSearcher from "../components/PrlSearcher";
 import PrlFilter from "../components/PrlFilter";
 import { PRL_ROUTE_ENCAMINHAMENTOS_FORM } from "../constants";
@@ -26,6 +26,8 @@ const STATUS_OPTIONS = [
 ];
 
 function EncaminhamentosPage(props) {
+  const { showSuccess, showError } = useToast();
+  const confirm = useConfirm();
   const { classes, intl, rights, history } = props;
 
   const getCookie = (name) => {
@@ -128,7 +130,8 @@ function EncaminhamentosPage(props) {
   };
 
   const handleCancel = async (item) => {
-    if (!window.confirm(formatMessage(intl, "prl", "encaminhamentos.confirmCancel"))) return;
+    const confirmed = await confirm({ title: "Confirmar", message: formatMessage(intl, "prl", "encaminhamentos.confirmCancel"), destructive: true });
+    if (!confirmed) return;
     try {
       const response = await fetch(`${baseApiUrl}/graphql`, {
         method: 'POST',
@@ -141,11 +144,11 @@ function EncaminhamentosPage(props) {
       });
       const result = await response.json();
       if (result.errors) {
-        alert('Erro: ' + result.errors[0].message);
+        showError('Erro: ' + result.errors[0].message);
       }
     } catch (e) {
       console.error('Error canceling encaminhamento:', e);
-      alert('Erro ao cancelar: ' + e.message);
+      showError('Erro ao cancelar: ' + e.message);
     }
   };
 

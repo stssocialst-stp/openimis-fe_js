@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import { injectIntl } from "react-intl";
 import { connect } from "react-redux";
 import { withTheme, withStyles } from "@material-ui/core/styles";
@@ -9,7 +10,7 @@ import AddIcon from "@material-ui/icons/Add";
 import VisibilityIcon from "@material-ui/icons/Visibility";
 import EditIcon from "@material-ui/icons/Edit";
 import DeleteIcon from "@material-ui/icons/Delete";
-import { formatMessage, withModulesManager, Helmet, withTooltip, baseApiUrl, apiHeaders } from "@stssocialst-stp/fe-core";
+import { formatMessage, withModulesManager, Helmet, withTooltip, baseApiUrl, apiHeaders, useToast, useConfirm } from "@stssocialst-stp/fe-core";
 import PrlSearcher from "../components/PrlSearcher";
 import PrlFilter from "../components/PrlFilter";
 import { PRL_ROUTE_ATTENDANCE_FORM } from "../constants";
@@ -150,8 +151,17 @@ function AttendanceRegistryPage(props) {
     }
   }`;
 
+  const { showSuccess, showError } = useToast();
+  const confirm = useConfirm();
+  const [refreshKey, setRefreshKey] = useState(0);
+
   const handleDelete = async (item) => {
-    if (!window.confirm('Tem certeza que deseja eliminar este registo de presença?')) {
+    const confirmed = await confirm({
+      title: "Eliminar presença",
+      message: "Tem certeza que deseja eliminar este registo de presença?",
+      destructive: true,
+    });
+    if (!confirmed) {
       return;
     }
 
@@ -167,15 +177,16 @@ function AttendanceRegistryPage(props) {
       });
 
       const result = await response.json();
+      if (result.errors && result.errors.length > 0) {
+        showError(result.errors[0]?.message || "Erro ao eliminar registo de presença.");
+        return;
+      }
       if (result.data) {
-        console.log('Attendance record deleted successfully');
-        // You might need to trigger a refetch here
-        window.location.reload();
-      } else if (result.errors) {
-        console.error('Error deleting attendance:', result.errors);
+        showSuccess("Registo de presença eliminado com sucesso.");
+        setRefreshKey((k) => k + 1);
       }
     } catch (error) {
-      console.error('Error:', error);
+      showError(error.message || "Erro ao eliminar registo de presença.");
     }
   };
 
@@ -256,6 +267,7 @@ function AttendanceRegistryPage(props) {
       <Helmet title={formatMessage(intl, "prl", "title.attendance")} />
 
       <PrlSearcher
+        key={refreshKey}
         FilterPane={FilterPane}
         headers={headers}
         itemFormatters={itemFormatters}

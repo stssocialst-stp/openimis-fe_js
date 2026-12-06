@@ -6,7 +6,7 @@ import {
 } from "@material-ui/core";
 import ChevronLeftIcon from "@material-ui/icons/ChevronLeft";
 import SaveIcon from "@material-ui/icons/Save";
-import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders } from "@stssocialst-stp/fe-core";
+import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, useToast } from "@stssocialst-stp/fe-core";
 import { PRL_ROUTE_FAMILY_GROUP } from "../constants";
 
 const styles = (theme) => ({
@@ -31,6 +31,7 @@ const styles = (theme) => ({
 });
 
 function FamilyGroupFormPage(props) {
+  const { showSuccess, showError } = useToast();
   const { classes, intl, history, location } = props;
 
   const getCookie = (name) => {
@@ -215,11 +216,11 @@ function FamilyGroupFormPage(props) {
         });
       } else if (result.errors) {
         console.error('Error fetching family group:', result.errors);
-        alert('Erro ao buscar grupo familiar: ' + result.errors[0].message);
+        showError('Erro ao buscar grupo familiar: ' + result.errors[0].message);
       }
     } catch (error) {
       console.error('Error in fetchFamilyGroup:', error);
-      alert('Erro ao buscar: ' + error.message);
+      showError('Erro ao buscar: ' + error.message);
     }
   };
 
@@ -246,15 +247,15 @@ function FamilyGroupFormPage(props) {
     try {
       // Validate required fields
       if (!formData.nome) {
-        alert('Por favor, defina o nome do grupo familiar.');
+        showError('Por favor, defina o nome do grupo familiar.');
         return;
       }
       if (!formData.distritoId) {
-        alert('Por favor, selecione um distrito.');
+        showError('Por favor, selecione um distrito.');
         return;
       }
       if (!formData.localidadeId) {
-        alert('Por favor, selecione uma localidade.');
+        showError('Por favor, selecione uma localidade.');
         return;
       }
 
@@ -286,11 +287,11 @@ function FamilyGroupFormPage(props) {
         handleBack();
       } else if (result.errors) {
         console.error('Error saving family group:', result.errors);
-        alert('Erro ao salvar grupo familiar: ' + result.errors[0].message);
+        showError('Erro ao salvar grupo familiar: ' + result.errors[0].message);
       }
     } catch (error) {
       console.error('Error in handleSave:', error);
-      alert('Erro ao salvar: ' + error.message);
+      showError('Erro ao salvar: ' + error.message);
     } finally {
       setLoading(false);
     }

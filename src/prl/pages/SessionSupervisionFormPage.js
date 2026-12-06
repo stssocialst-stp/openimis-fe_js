@@ -6,7 +6,7 @@ import {
 } from "@material-ui/core";
 import ChevronLeftIcon from "@material-ui/icons/ChevronLeft";
 import SaveIcon from "@material-ui/icons/Save";
-import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, PublishedComponent } from "@stssocialst-stp/fe-core";
+import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, PublishedComponent, useToast } from "@stssocialst-stp/fe-core";
 import { PRL_ROUTE_SUPERVISION } from "../constants";
 import PracticesTable from "../components/PracticesTable";
 import LimitedChecklistComponent from "../components/LimitedChecklistComponent";
@@ -51,6 +51,7 @@ const styles = (theme) => ({
 });
 
 function SessionSupervisionFormPage(props) {
+  const { showSuccess, showError } = useToast();
   const { classes, intl, history, match } = props;
   const supervisionId = match?.params?.id;
   const isEditMode = !!supervisionId;
@@ -442,7 +443,7 @@ function SessionSupervisionFormPage(props) {
       }
     } catch (error) {
       console.error('Error fetching supervision data:', error);
-      alert('Erro ao carregar supervisão: ' + error.message);
+      showError('Erro ao carregar supervisão: ' + error.message);
     }
   };
 
@@ -493,23 +494,23 @@ function SessionSupervisionFormPage(props) {
     try {
       // Validate required fields
       if (!formData.sessaoId) {
-        alert('Por favor, selecione uma sessão.');
+        showError('Por favor, selecione uma sessão.');
         return;
       }
       if (!formData.supervisorId) {
-        alert('Por favor, selecione um supervisor.');
+        showError('Por favor, selecione um supervisor.');
         return;
       }
       if (!formData.formadorId) {
-        alert('Por favor, selecione um formador.');
+        showError('Por favor, selecione um formador.');
         return;
       }
       if (!formData.dataSupervisao) {
-        alert('Por favor, defina a data de supervisão.');
+        showError('Por favor, defina a data de supervisão.');
         return;
       }
       if (!formData.identificadorGrupo) {
-        alert('Por favor, preenchaa o identificador do grupo.');
+        showError('Por favor, preenchaa o identificador do grupo.');
         return;
       }
 
@@ -587,11 +588,11 @@ function SessionSupervisionFormPage(props) {
         handleBack();
       } else if (result.errors) {
         console.error('Error saving supervision:', result.errors);
-        alert('Erro ao salvar supervisão de sessão: ' + result.errors[0].message);
+        showError('Erro ao salvar supervisão de sessão: ' + result.errors[0].message);
       }
     } catch (error) {
       console.error('Error in handleSave:', error);
-      alert('Erro ao salvar: ' + error.message);
+      showError('Erro ao salvar: ' + error.message);
     } finally {
       setLoading(false);
     }

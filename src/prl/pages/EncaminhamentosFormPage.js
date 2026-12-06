@@ -6,7 +6,7 @@ import {
 } from "@material-ui/core";
 import ChevronLeftIcon from "@material-ui/icons/ChevronLeft";
 import SaveIcon from "@material-ui/icons/Save";
-import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders } from "@stssocialst-stp/fe-core";
+import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, useToast } from "@stssocialst-stp/fe-core";
 import { PRL_ROUTE_ENCAMINHAMENTOS } from "../constants";
 
 const styles = (theme) => ({
@@ -37,6 +37,7 @@ const STATUS_OPTIONS = [
 ];
 
 function EncaminhamentosFormPage(props) {
+  const { showSuccess, showError } = useToast();
   const { classes, intl, history, location } = props;
   const readOnly = location?.state?.readOnly || false;
   const initialData = location?.state?.data || null;
@@ -164,10 +165,10 @@ function EncaminhamentosFormPage(props) {
 
   const handleSave = async () => {
     try {
-      if (!form.sessaoId) { alert('Selecione uma sessão.'); return; }
-      if (!form.familiaId) { alert('Preencha o ID da família.'); return; }
-      if (!form.codigoEncaminhamento) { alert('Preencha o código de encaminhamento.'); return; }
-      if (!form.tipoEncaminhamentoId) { alert('Selecione o tipo de encaminhamento.'); return; }
+      if (!form.sessaoId) { showError('Selecione uma sessão.'); return; }
+      if (!form.familiaId) { showError('Preencha o ID da família.'); return; }
+      if (!form.codigoEncaminhamento) { showError('Preencha o código de encaminhamento.'); return; }
+      if (!form.tipoEncaminhamentoId) { showError('Selecione o tipo de encaminhamento.'); return; }
 
       const input = {
         sessaoId: form.sessaoId,
@@ -202,11 +203,11 @@ function EncaminhamentosFormPage(props) {
       if (result.data?.createEncaminhamento || result.data?.updateEncaminhamento) {
         handleBack();
       } else if (result.errors) {
-        alert('Erro: ' + result.errors.map(e => e.message).join('\n'));
+        showError('Erro: ' + result.errors.map(e => e.message).join('\n'));
       }
     } catch (error) {
       console.error('Error saving:', error);
-      alert('Erro ao salvar: ' + error.message);
+      showError('Erro ao salvar: ' + error.message);
     }
   };
 

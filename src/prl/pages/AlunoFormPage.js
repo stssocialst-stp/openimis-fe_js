@@ -8,7 +8,7 @@ import {
 } from "@material-ui/core";
 import ChevronLeftIcon from "@material-ui/icons/ChevronLeft";
 import SaveIcon from "@material-ui/icons/Save";
-import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, PublishedComponent } from "@stssocialst-stp/fe-core";
+import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, PublishedComponent, useToast } from "@stssocialst-stp/fe-core";
 import { PRL_ROUTE_ALUNO, RIGHT_ALUNO_MANAGE, RIGHT_PRL_VIEW } from "../constants";
 import { escolaridadeList, sexoList } from "../../helpers/constants";
 
@@ -44,6 +44,7 @@ const styles = (theme) => ({
 });
 
 function AlunoFormPage(props) {
+  const { showSuccess, showError } = useToast();
   const { classes, intl, history, location, rights } = props;
   const canManageAluno = rights.includes(RIGHT_ALUNO_MANAGE);
   const canViewAluno = rights.includes(RIGHT_PRL_VIEW) || canManageAluno;
@@ -271,7 +272,7 @@ function AlunoFormPage(props) {
       } else {
         // Opção B — firstName, lastName, dob are required
         if (!formData.firstName || !formData.lastName || !formData.dob) {
-          alert(formatMessage(intl, "prl", "aluno.requiredFieldsError") || "Nome, Apelido e Data de Nascimento são obrigatórios quando não se fornece um Individual existente.");
+          showError(formatMessage(intl, "prl", "aluno.requiredFieldsError") || "Nome, Apelido e Data de Nascimento são obrigatórios quando não se fornece um Individual existente.");
           setLoading(false);
           return;
         }
@@ -306,12 +307,12 @@ function AlunoFormPage(props) {
       const mutationResult = result.data?.createAluno || result.data?.updateAluno;
       if (!mutationResult?.internalId) {
         const errorMsg = result.errors?.[0]?.message || "Erro ao salvar. Verifique os dados e tente novamente.";
-        alert(errorMsg);
+        showError(errorMsg);
       } else {
         history.push(`/${PRL_ROUTE_ALUNO}`);
       }
     } catch (error) {
-      alert('Erro ao salvar: ' + error.message);
+      showError('Erro ao salvar: ' + error.message);
     } finally {
       setLoading(false);
     }

@@ -6,7 +6,7 @@ import {
   Paper, Typography, Grid, Button, Box, Chip, MenuItem, TextField,
 } from "@material-ui/core";
 import ChevronLeftIcon from "@material-ui/icons/ChevronLeft";
-import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders } from "@stssocialst-stp/fe-core";
+import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, useToast } from "@stssocialst-stp/fe-core";
 import { PARAMS_ROUTE_ROLE } from "../constants";
 import { getCookie } from "../utils";
 
@@ -26,6 +26,7 @@ const MODULO_OPTIONS = [
 ];
 
 function RoleFormPage(props) {
+  const { showSuccess, showError } = useToast();
   const { classes, intl, history, location } = props;
   const params = new URLSearchParams(location?.search);
   const roleId = params.get("id");
@@ -65,7 +66,7 @@ function RoleFormPage(props) {
     if (res?.data?.adicionarPermissaoAoRole?.ok) {
       loadPermissoes(modulo);
     } else {
-      alert('Erro: ' + (res?.errors?.[0]?.message || 'Falha ao adicionar permissão'));
+      showError('Erro: ' + (res?.errors?.[0]?.message || 'Falha ao adicionar permissão'));
     }
   };
 
@@ -77,7 +78,7 @@ function RoleFormPage(props) {
     if (res?.data?.removerPermissaoDoRole?.ok) {
       loadPermissoes(modulo);
     } else {
-      alert('Erro: ' + (res?.errors?.[0]?.message || 'Falha ao remover permissão'));
+      showError('Erro: ' + (res?.errors?.[0]?.message || 'Falha ao remover permissão'));
     }
   };
 

@@ -8,7 +8,7 @@ import {
 } from "@material-ui/core";
 import ChevronLeftIcon from "@material-ui/icons/ChevronLeft";
 import SaveIcon from "@material-ui/icons/Save";
-import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders } from "@stssocialst-stp/fe-core";
+import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, useToast } from "@stssocialst-stp/fe-core";
 import { PARAMS_ROUTE_CLASSE, CLASSE_NIVEL_OPTIONS } from "../constants";
 import { getCookie } from "../utils";
 
@@ -61,6 +61,7 @@ const NIVEL_LABELS = {
 };
 
 function ClasseFormPage(props) {
+  const { showSuccess, showError } = useToast();
   const { classes, intl, history, location } = props;
   const id = new URLSearchParams(location?.search).get("id");
   const isEdit = !!id;
@@ -218,7 +219,7 @@ function ClasseFormPage(props) {
       history.push(`/${PARAMS_ROUTE_CLASSE}`);
     } catch (e) {
       console.error(e);
-      alert(`${formatMessage(intl, "params", "classe.saveError")}: ${e.message}`);
+      showError(`${formatMessage(intl, "params", "classe.saveError")}: ${e.message}`);
     } finally {
       setSaving(false);
     }

@@ -6,7 +6,7 @@ import {
 } from "@material-ui/core";
 import ChevronLeftIcon from "@material-ui/icons/ChevronLeft";
 import SaveIcon from "@material-ui/icons/Save";
-import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders } from "@stssocialst-stp/fe-core";
+import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, useToast } from "@stssocialst-stp/fe-core";
 import LimitedChecklistComponent from "../components/LimitedChecklistComponent";
 
 const styles = (theme) => ({
@@ -56,6 +56,7 @@ const styles = (theme) => ({
 });
 
 function SupervisionReportFormPage(props) {
+  const { showSuccess, showError } = useToast();
   const { classes, intl, history, location } = props;
   const isView = location?.state?.isView || false;
   const initialData = location?.state?.data || null;
@@ -467,16 +468,16 @@ function SupervisionReportFormPage(props) {
   const handleSave = async () => {
     try {
       if (identificacao.supervisores.length === 0) {
-        alert("Por favor, adicione pelo menos um supervisor.");
+        showError("Por favor, adicione pelo menos um supervisor.");
         return;
       }
       if (!distrito) {
-        alert("Por favor, selecione o distrito.");
+        showError("Por favor, selecione o distrito.");
         return;
       }
       const periodoEnum = getPeriodoEnum();
       if (!periodoEnum) {
-        alert("Por favor, selecione um período.");
+        showError("Por favor, selecione um período.");
         return;
       }
 
@@ -528,13 +529,13 @@ function SupervisionReportFormPage(props) {
 
       if (result.errors) {
         console.error('Errors:', result.errors);
-        alert(`Erro ao salvar: ${result.errors[0].message}`);
+        showError(`Erro ao salvar: ${result.errors[0].message}`);
       } else if (result.data?.[mutationName]) {
         history.push('/prl/supervisionReport');
       }
     } catch (error) {
       console.error('Error saving:', error);
-      alert("Erro ao salvar o relatório");
+      showError("Erro ao salvar o relatório");
     } finally {
       setLoading(false);
     }

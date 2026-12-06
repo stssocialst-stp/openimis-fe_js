@@ -13,7 +13,7 @@ import EditIcon from "@material-ui/icons/Edit";
 import DeleteIcon from "@material-ui/icons/Delete";
 import PersonAddIcon from "@material-ui/icons/PersonAdd";
 import PersonAddDisabledIcon from "@material-ui/icons/PersonAddDisabled";
-import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders } from "@stssocialst-stp/fe-core";
+import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, useToast, useConfirm } from "@stssocialst-stp/fe-core";
 import { PARAMS_ROUTE_COORDENACAO_DISTRITAL_FORM } from "../constants";
 import { getCookie } from "../utils";
 
@@ -55,6 +55,8 @@ const REMOVE_TECNICO_MUTATION = `mutation RemoveTecnicoOperacional($input: Remov
 }`;
 
 function CoordenacaoDistritalPage(props) {
+  const { showSuccess, showError } = useToast();
+  const confirm = useConfirm();
   const { classes, intl, history } = props;
   const [rows, setRows] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -82,19 +84,31 @@ function CoordenacaoDistritalPage(props) {
   useEffect(() => { fetchData(); }, [page, pageSize]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleDelete = async (id) => {
-    if (!window.confirm(formatMessage(intl, "params", "confirm.delete"))) return;
+    const confirmed = await confirm({ title: "Confirmar", message: formatMessage(intl, "params", "confirm.delete"), destructive: true });
+    if (!confirmed) return;
     try {
-      await fetch(`${baseApiUrl}/graphql`, {
+      try {
+      const res = await fetch(`${baseApiUrl}/graphql`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-CSRFToken": getCookie("csrftoken"), ...apiHeaders() },
         body: JSON.stringify({ query: DELETE_MUTATION, variables: { input: { id } } }),
       });
+      const result = await res.json();
+      if (result.errors && result.errors.length > 0) {
+        showError(result.errors[0]?.message || "Erro ao eliminar registo.");
+        return;
+      }
+      showSuccess("Registo eliminado com sucesso.");
       fetchData();
+    } catch (e) {
+      showError(e.message || "Erro ao eliminar registo.");
+    }
     } catch (e) { console.error(e); }
   };
 
   const handleRemoveTecnico = async (coordenacaoId, tecnicoId) => {
-    if (!window.confirm(formatMessage(intl, "params", "coordenacaoDistrital.confirmRemoveTecnico"))) return;
+    const confirmed = await confirm({ title: "Confirmar", message: formatMessage(intl, "params", "coordenacaoDistrital.confirmRemoveTecnico"), destructive: true });
+    if (!confirmed) return;
     try {
       const res = await fetch(`${baseApiUrl}/graphql`, {
         method: "POST",
@@ -102,7 +116,7 @@ function CoordenacaoDistritalPage(props) {
         body: JSON.stringify({ query: REMOVE_TECNICO_MUTATION, variables: { input: { coordenacaoId, tecnicoId } } }),
       });
       const json = await res.json();
-      if (json.errors) { alert(json.errors[0].message); return; }
+      if (json.errors) { showError(json.errors[0].message); return; }
       fetchData();
     } catch (e) { console.error(e); }
   };
@@ -131,7 +145,7 @@ function CoordenacaoDistritalPage(props) {
         body: JSON.stringify({ query: ADD_TECNICO_MUTATION, variables: { input: { coordenacaoId: addDialogCoordenacao.id, tecnicoId } } }),
       });
       const json = await res.json();
-      if (json.errors) { alert(json.errors[0].message); return; }
+      if (json.errors) { showError(json.errors[0].message); return; }
       setAddDialogOpen(false);
       setAddDialogCoordenacao(null);
       fetchData();

@@ -11,7 +11,7 @@ import SaveIcon from "@material-ui/icons/Save";
 import AddIcon from "@material-ui/icons/Add";
 import DeleteIcon from "@material-ui/icons/Delete";
 import { IconButton, Tooltip } from "@material-ui/core";
-import { Autocomplete, formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, PublishedComponent } from "@stssocialst-stp/fe-core";
+import { Autocomplete, formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, PublishedComponent, useToast } from "@stssocialst-stp/fe-core";
 import { PRL_ROUTE_SESSION_PLANNING, PRL_ROUTE_SESSION_PLANNING_FORM } from "../constants";
 
 const styles = (theme) => ({
@@ -71,6 +71,7 @@ const MONTHS = [
 ];
 
 function SessionPlanningEditPage(props) {
+  const { showSuccess, showError } = useToast();
   const { classes, intl, history, location } = props;
   const readOnly = location?.state?.readOnly || false;
   const initialData = location?.state?.data || null;
@@ -759,7 +760,7 @@ function SessionPlanningEditPage(props) {
     try {
       if (sessions.length === 0) {
         console.warn('No sessions added to save');
-        alert('Por favor, adicione pelo menos uma sessão antes de salvar.');
+        showError('Por favor, adicione pelo menos uma sessão antes de salvar.');
         return;
       }
 
@@ -774,7 +775,7 @@ function SessionPlanningEditPage(props) {
 
       if (missingBasicFields.length > 0) {
         console.error('Missing required fields in basic info:', missingBasicFields);
-        alert(`Por favor, preencha os seguintes campos obrigatórios na seção de informações básicas:\n• ${missingBasicFields.join('\n• ')}`);
+        showError(`Por favor, preencha os seguintes campos obrigatórios na seção de informações básicas:\n• ${missingBasicFields.join('\n• ')}`);
         return;
       }
 
@@ -794,7 +795,7 @@ function SessionPlanningEditPage(props) {
 
         if (missingSessionFields.length > 0) {
           console.error(`Session ${i + 1} has missing required fields:`, missingSessionFields);
-          alert(`Sessão ${i + 1} - Preencha os seguintes campos obrigatórios:\n• ${missingSessionFields.join('\n• ')}`);
+          showError(`Sessão ${i + 1} - Preencha os seguintes campos obrigatórios:\n• ${missingSessionFields.join('\n• ')}`);
           return;
         }
       }
@@ -881,7 +882,7 @@ function SessionPlanningEditPage(props) {
         // Validate that IDs are not empty
         if (!coordenadorId || tecnicosIds.length === 0 || !distritoId) {
           console.error('Invalid IDs:', { coordenadorId, tecnicosIds, distritoId });
-          alert('Erro: IDs inválidos. Por favor, selecione novamente os coordenadores, técnicos e distritos.');
+          showError('Erro: IDs inválidos. Por favor, selecione novamente os coordenadores, técnicos e distritos.');
           return;
         }
 
@@ -932,7 +933,7 @@ function SessionPlanningEditPage(props) {
         } else if (result.errors) {
           console.error('Error updating sessions:', result.errors);
           const errorMessages = result.errors.map(err => err.message).join('\n\n');
-          alert(`Erro ao atualizar as sessões:\n\n${errorMessages}`);
+          showError(`Erro ao atualizar as sessões:\n\n${errorMessages}`);
         }
       } else {
         // createMultipleSessoesPep returns { clientMutationId, internalId }
@@ -941,12 +942,12 @@ function SessionPlanningEditPage(props) {
         } else if (result.errors) {
           console.error('Error creating sessions:', result.errors);
           const errorMessages = result.errors.map(err => err.message).join('\n\n');
-          alert(`Erro ao salvar as sessões:\n\n${errorMessages}`);
+          showError(`Erro ao salvar as sessões:\n\n${errorMessages}`);
         }
       }
     } catch (error) {
       console.error('Error in handleSave:', error);
-      alert('Erro ao salvar as sessões: ' + error.message);
+      showError('Erro ao salvar as sessões: ' + error.message);
     }
   };
 

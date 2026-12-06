@@ -6,7 +6,7 @@ import {
   Paper, Typography, Button, Box, Chip,
 } from "@material-ui/core";
 import ChevronLeftIcon from "@material-ui/icons/ChevronLeft";
-import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders } from "@stssocialst-stp/fe-core";
+import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, useToast } from "@stssocialst-stp/fe-core";
 import { PARAMS_ROUTE_ROLE } from "../constants";
 import { getCookie } from "../utils";
 
@@ -18,6 +18,7 @@ const styles = (theme) => ({
 });
 
 function UserRolePage(props) {
+  const { showSuccess, showError } = useToast();
   const { classes, intl, history, location } = props;
   const params = new URLSearchParams(location?.search);
   const roleId = params.get("id");
@@ -63,7 +64,7 @@ function UserRolePage(props) {
     if (res?.data?.atribuirRoleAoUtilizador?.ok || res?.data?.removerRoleDoUtilizador?.ok) {
       loadData();
     } else {
-      alert('Erro: ' + (res?.errors?.[0]?.message || 'Falha na operação'));
+      showError('Erro: ' + (res?.errors?.[0]?.message || 'Falha na operação'));
     }
   };
 
