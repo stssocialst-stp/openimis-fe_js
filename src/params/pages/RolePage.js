@@ -8,7 +8,7 @@ import {
 } from "@material-ui/core";
 import EditIcon from "@material-ui/icons/Edit";
 import SupervisorAccountIcon from "@material-ui/icons/SupervisorAccount";
-import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders } from "@stssocialst-stp/fe-core";
+import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, QuickSearchBar } from "@stssocialst-stp/fe-core";
 import { PARAMS_ROUTE_ROLE_FORM, PARAMS_ROUTE_USER_ROLE } from "../constants";
 import { getCookie } from "../utils";
 
@@ -59,6 +59,13 @@ function RolePage(props) {
       <Typography variant="h5" style={{ margin: "16px" }}>
         {formatMessage(intl, "params", "title.roles")}
       </Typography>
+      <div style={{ padding: "0 16px 12px 16px", maxWidth: 420 }}>
+        <QuickSearchBar
+          value={searchTerm}
+          onChange={setSearchTerm}
+          placeholder="Pesquisar..."
+        />
+      </div>
       <TableContainer component={Paper} className={classes.paper}>
         <Table>
           <TableHead className={classes.tableHeader}>

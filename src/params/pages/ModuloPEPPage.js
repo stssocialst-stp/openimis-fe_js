@@ -10,7 +10,7 @@ import {
 import AddIcon from "@material-ui/icons/Add";
 import EditIcon from "@material-ui/icons/Edit";
 import DeleteIcon from "@material-ui/icons/Delete";
-import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, useToast, useConfirm } from "@stssocialst-stp/fe-core";
+import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, useToast, useConfirm, QuickSearchBar } from "@stssocialst-stp/fe-core";
 import { PARAMS_ROUTE_MODULO_PEP_FORM } from "../constants";
 import { getCookie } from "../utils";
 
@@ -40,6 +40,7 @@ function ModuloPEPPage(props) {
   const [rows, setRows] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(0);
+  const [searchTerm, setSearchTerm] = useState("");
   const [pageSize, setPageSize] = useState(10);
 
   const fetchData = async () => {
@@ -85,6 +86,13 @@ function ModuloPEPPage(props) {
       <Typography variant="h5" style={{ margin: "16px" }}>
         {formatMessage(intl, "params", "title.moduloPEP")}
       </Typography>
+      <div style={{ padding: "0 16px 12px 16px", maxWidth: 420 }}>
+        <QuickSearchBar
+          value={searchTerm}
+          onChange={setSearchTerm}
+          placeholder="Pesquisar..."
+        />
+      </div>
       <TableContainer component={Paper} className={classes.paper}>
         <Table>
           <TableHead className={classes.tableHeader}>
@@ -101,7 +109,7 @@ function ModuloPEPPage(props) {
             {rows.length === 0 && (
               <TableRow><TableCell colSpan={6} align="center">{formatMessage(intl, "params", "message.noData")}</TableCell></TableRow>
             )}
-            {rows.map((row) => (
+            {(rows || []).filter((_it) => !searchTerm || JSON.stringify(_it).toLowerCase().includes(searchTerm.toLowerCase())).map((row) => (
               <TableRow key={row.id} hover>
                 <TableCell>{row.codigo}</TableCell>
                 <TableCell>{row.nome}</TableCell>

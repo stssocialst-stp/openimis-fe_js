@@ -13,7 +13,7 @@ import EditIcon from "@material-ui/icons/Edit";
 import DeleteIcon from "@material-ui/icons/Delete";
 import PersonAddIcon from "@material-ui/icons/PersonAdd";
 import PersonAddDisabledIcon from "@material-ui/icons/PersonAddDisabled";
-import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, useToast, useConfirm } from "@stssocialst-stp/fe-core";
+import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders, useToast, useConfirm, QuickSearchBar } from "@stssocialst-stp/fe-core";
 import { PARAMS_ROUTE_COORDENACAO_DISTRITAL_FORM } from "../constants";
 import { getCookie } from "../utils";
 
@@ -61,6 +61,7 @@ function CoordenacaoDistritalPage(props) {
   const [rows, setRows] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
   const [page, setPage] = useState(0);
+  const [searchTerm, setSearchTerm] = useState("");
   const [pageSize, setPageSize] = useState(10);
 
   const [addDialogOpen, setAddDialogOpen] = useState(false);
@@ -164,6 +165,13 @@ function CoordenacaoDistritalPage(props) {
       <Typography variant="h5" style={{ margin: "16px" }}>
         {formatMessage(intl, "params", "title.coordenacaoDistrital")}
       </Typography>
+      <div style={{ padding: "0 16px 12px 16px", maxWidth: 420 }}>
+        <QuickSearchBar
+          value={searchTerm}
+          onChange={setSearchTerm}
+          placeholder="Pesquisar..."
+        />
+      </div>
       <TableContainer component={Paper} className={classes.paper}>
         <Table>
           <TableHead className={classes.tableHeader}>
@@ -182,7 +190,7 @@ function CoordenacaoDistritalPage(props) {
                 <TableCell colSpan={6} align="center">{formatMessage(intl, "params", "message.noData")}</TableCell>
               </TableRow>
             )}
-            {rows.map((row) => (
+            {(rows || []).filter((_it) => !searchTerm || JSON.stringify(_it).toLowerCase().includes(searchTerm.toLowerCase())).map((row) => (
               <TableRow key={row.id} hover>
                 <TableCell>{row.distrito?.name ?? "—"}</TableCell>
                 <TableCell>{getUserLabel(row.coordenador)}</TableCell>
