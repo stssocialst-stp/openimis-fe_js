@@ -53,6 +53,7 @@ ${modules
   try {
     loadedModules.push(require("${moduleName}").${name ?? "default"}(cfg["${logicalName}"] || {}));
   } catch (error) {
+    // eslint-disable-next-line no-alert -- the app cannot render without this module
     alert(\`Failed to load module "${moduleName}". More details can be found in the developer console. Look for: \${error}\`);
     console.error(error);
   }
@@ -65,6 +66,7 @@ ${localModules
   try {
     loadedModules.push(require("${path}").${name}(cfg["${logicalName || path.replace('./', '')}"] || {}));
   } catch (error) {
+    // eslint-disable-next-line no-alert -- the app cannot render without this module
     alert(\`Failed to load local module "${path}". More details can be found in the developer console. Look for: \${error}\`);
     console.error(error);
   }
