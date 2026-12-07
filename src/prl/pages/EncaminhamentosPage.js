@@ -45,7 +45,7 @@ function EncaminhamentosPage(props) {
     return cookieValue;
   };
 
-  const listQuery = `query GetEncaminhamentos($sessaoId: ID, $status: EncaminhamentoStatus, $first: Int) {
+  const listQuery = `query GetEncaminhamentos($sessaoId: ID, $status: EncaminhamentoSessaoStatus, $first: Int) {
     encaminhamentosSessao(sessaoId: $sessaoId, status: $status, first: $first) {
       edges {
         node {
