@@ -18,7 +18,7 @@ const styles = (theme) => ({
   page: theme.page,
   fab: theme.fab,
   paper: { margin: theme.spacing(2) },
-  tableHeader: { backgroundColor: theme.palette.primary.main },
+  tableHeader: { backgroundColor: "#F9FAFB", borderBottom: "1px solid #E5E7EB", "& th, & td": { color: "#111827", fontWeight: 600 } },
   tableHeaderCell: { color: "#fff", fontWeight: "bold" },
   chipRow: { display: "flex", flexWrap: "wrap", gap: 4 },
 });

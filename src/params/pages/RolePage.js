@@ -15,7 +15,7 @@ import { getCookie } from "../utils";
 const styles = (theme) => ({
   page: theme.page,
   paper: { margin: theme.spacing(2) },
-  tableHeader: { backgroundColor: theme.palette.primary.main },
+  tableHeader: { backgroundColor: "#F9FAFB", borderBottom: "1px solid #E5E7EB", "& th, & td": { color: "#111827", fontWeight: 600 } },
   tableHeaderCell: { color: "#fff", fontWeight: "bold" },
 });
 
