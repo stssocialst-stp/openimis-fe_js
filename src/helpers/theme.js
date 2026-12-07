@@ -135,6 +135,22 @@ const createAppTheme = (colorOverrides = {}) => {
           color: "#6B7280",
         },
       },
+      MuiTableSortLabel: {
+        icon: {
+          opacity: 0,
+          transition: "opacity 0.15s ease",
+        },
+        root: {
+          "&:hover $icon": {
+            opacity: 0.6,
+          },
+        },
+        active: {
+          "& $icon": {
+            opacity: 1,
+          },
+        },
+      },
       MuiChip: {
         root: {
           borderRadius: 6,
