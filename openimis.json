@@ -48,7 +48,7 @@
     },
     {
       "name": "GrievanceSocialProtectionModule",
-      "npm": "@stssocialst-stp/fe-grievance_social_protection@https://github.com/stssocialst-stp/openimis-fe-grievance_social_protection_js/releases/download/v1.0.7/stssocialst-stp-fe-grievance_social_protection-1.0.7.tgz"
+      "npm": "@stssocialst-stp/fe-grievance_social_protection@https://github.com/stssocialst-stp/openimis-fe-grievance_social_protection_js/releases/download/v1.0.8/stssocialst-stp-fe-grievance_social_protection-1.0.8.tgz"
     },
     {
       "name": "HomeModule",
@@ -112,7 +112,7 @@
     },
     {
       "name": "LanguagePtModule",
-      "npm": "@stssocialst-stp/fe-language_pt_st@https://github.com/stssocialst-stp/openimis-fe-language_pt_st_js/releases/download/v1.5.3/stssocialst-stp-fe-language_pt_st-1.5.3.tgz"
+      "npm": "@stssocialst-stp/fe-language_pt_st@https://github.com/stssocialst-stp/openimis-fe-language_pt_st_js/releases/download/v1.5.4/stssocialst-stp-fe-language_pt_st-1.5.4.tgz"
     }
   ],
   "localModules": [
