@@ -2,7 +2,7 @@ import { createTheme } from "@material-ui/core/styles";
 import { alpha } from "@material-ui/core/styles/colorManipulator";
 
 const defaultColors = {
-  primaryColor: "#0F766E",
+  primaryColor: "#162c28",
   errorColor: "#DC2626",
   whiteColor: "#fff",
   fontColor: "#111827",
