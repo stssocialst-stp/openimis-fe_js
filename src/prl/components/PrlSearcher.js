@@ -70,6 +70,7 @@ function PrlSearcher({
   return (
     <Searcher
       module={module}
+      quickSearch
       FilterPane={FilterPane}
       fetch={fetch}
       filtersToQueryParams={({ filters, orderBy, page, pageSize }) => {
