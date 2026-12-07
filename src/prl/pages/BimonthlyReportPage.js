@@ -13,7 +13,6 @@ import { formatMessage, withModulesManager, Helmet, baseApiUrl, apiHeaders } fro
 import PrlSearcher from "../components/PrlSearcher";
 import PrlFilter from "../components/PrlFilter";
 import { PRL_ROUTE_BIMONTHLY_REPORT_FORM } from "../constants";
-import { withRouter } from "react-router-dom";
 
 const styles = (theme) => ({
   page: theme.page,
@@ -231,4 +230,4 @@ function BimonthlyReportPage(props) {
 }
 
 const mapStateToProps = (state) => ({ rights: state.core?.user?.i_user?.rights ?? [] });
-export default withModulesManager(injectIntl(withTheme(withStyles(styles)(withRouter(connect(mapStateToProps)(BimonthlyReportPage))))));
+export default withModulesManager(injectIntl(withTheme(withStyles(styles)(connect(mapStateToProps)(BimonthlyReportPage)))));
