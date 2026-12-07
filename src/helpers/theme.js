@@ -33,6 +33,13 @@ const createAppTheme = (colorOverrides = {}) => {
     lockedBackgroundPattern,
   } = { ...defaultColors, ...colorOverrides };
   return createTheme({
+    spacing: 4,
+    props: {
+      MuiTextField: {
+        variant: "outlined",
+        size: "small",
+      },
+    },
     overrides: {
       MuiInputBase: {
         input: {
@@ -103,9 +110,55 @@ const createAppTheme = (colorOverrides = {}) => {
       },
       MuiTableRow: {
         root: {
+          height: 44,
           "&$selected": {
             backgroundColor: selectedTableRowColor,
           },
+          "&:hover": {
+            backgroundColor: "#F3F4F6",
+          },
+        },
+        head: {
+          height: 44,
+          backgroundColor: "#F9FAFB",
+        },
+      },
+      MuiTableCell: {
+        root: {
+          fontSize: 13,
+          padding: "8px 12px",
+        },
+        head: {
+          backgroundColor: "#F9FAFB",
+          fontSize: 12,
+          fontWeight: 600,
+          color: "#6B7280",
+        },
+      },
+      MuiChip: {
+        root: {
+          borderRadius: 6,
+          fontWeight: 500,
+        },
+      },
+      MuiTab: {
+        root: {
+          textTransform: "none",
+          fontWeight: 500,
+        },
+      },
+      MuiAccordion: {
+        root: {
+          boxShadow: "none",
+          border: "1px solid #E5E7EB",
+          "&:before": {
+            display: "none",
+          },
+        },
+      },
+      MuiFab: {
+        root: {
+          boxShadow: "0 2px 8px rgba(0, 0, 0, 0.12)",
         },
       },
     },
