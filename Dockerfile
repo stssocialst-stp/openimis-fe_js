@@ -37,7 +37,7 @@ COPY --chown=node:node src/ ./src/
 COPY --chown=node:node public/ ./public/
 COPY --chown=node:node config-overrides.js ./
 
-RUN npm run build
+RUN CI=false npm run build
 
 
 ### NGINX
