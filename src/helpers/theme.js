@@ -177,6 +177,15 @@ const createAppTheme = (colorOverrides = {}) => {
           boxShadow: "0 2px 8px rgba(0, 0, 0, 0.12)",
         },
       },
+      MuiListItem: {
+        root: {
+          borderRadius: 6,
+          "&$selected, &$selected:hover": {
+            backgroundColor: "rgba(22, 44, 40, 0.12)",
+            fontWeight: 600,
+          },
+        },
+      },
     },
     typography: {
       fontFamily: "Inter, Rubik, -apple-system, BlinkMacSystemFont, sans-serif",
