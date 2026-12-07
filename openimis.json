@@ -28,7 +28,7 @@
   "modules": [
     {
       "name": "CoreModule",
-      "npm": "@stssocialst-stp/fe-core@https://github.com/stssocialst-stp/openimis-fe-core_js/releases/download/v1.4.7/stssocialst-stp-fe-core-1.4.7.tgz"
+      "npm": "@stssocialst-stp/fe-core@https://github.com/stssocialst-stp/openimis-fe-core_js/releases/download/v1.4.8/stssocialst-stp-fe-core-1.4.8.tgz"
     },
     {
       "name": "IndividualModule",
@@ -52,7 +52,7 @@
     },
     {
       "name": "HomeModule",
-      "npm": "@stssocialst-stp/fe-home@https://github.com/stssocialst-stp/openimis-fe-home_js/releases/download/v1.4.5/stssocialst-stp-fe-home-1.4.5.tgz"
+      "npm": "@stssocialst-stp/fe-home@https://github.com/stssocialst-stp/openimis-fe-home_js/releases/download/v1.4.6/stssocialst-stp-fe-home-1.4.6.tgz"
     },
     {
       "name": "LocationModule",
@@ -112,7 +112,7 @@
     },
     {
       "name": "LanguagePtModule",
-      "npm": "@stssocialst-stp/fe-language_pt_st@https://github.com/stssocialst-stp/openimis-fe-language_pt_st_js/releases/download/v1.5.2/stssocialst-stp-fe-language_pt_st-1.5.2.tgz"
+      "npm": "@stssocialst-stp/fe-language_pt_st@https://github.com/stssocialst-stp/openimis-fe-language_pt_st_js/releases/download/v1.5.3/stssocialst-stp-fe-language_pt_st-1.5.3.tgz"
     }
   ],
   "localModules": [
