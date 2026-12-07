@@ -2,16 +2,16 @@ import { createTheme } from "@material-ui/core/styles";
 import { alpha } from "@material-ui/core/styles/colorManipulator";
 
 const defaultColors = {
-  primaryColor: "#162c28",
-  errorColor: "#801a00",
+  primaryColor: "#0F766E",
+  errorColor: "#DC2626",
   whiteColor: "#fff",
-  fontColor: "#162c28",
-  backgroundColor: "#b2d6c6",
-  backgroundLightColor: "#ecf4f1",
-  headerColor: "#b2d6c6",
-  greyColor: "grey",
-  selectedTableRowColor: "rgba(0, 0, 0, 0.08)",
-  hoveredTableRowColor: "rgba(0, 0, 0, 0.12)",
+  fontColor: "#111827",
+  backgroundColor: "#FFFFFF",
+  backgroundLightColor: "#F7F8FA",
+  headerColor: "#FFFFFF",
+  greyColor: "#6B7280",
+  selectedTableRowColor: "rgba(15, 118, 110, 0.08)",
+  hoveredTableRowColor: "rgba(15, 118, 110, 0.04)",
   toggledButtonColor: "#999999",
   lockedBackgroundPattern:
     "repeating-linear-gradient(45deg, #D3D3D3 1px, #D3D3D3 1px, #fff 10px, #fff 10px)",
@@ -82,6 +82,25 @@ const createAppTheme = (colorOverrides = {}) => {
           },
         },
       },
+      MuiButton: {
+        root: {
+          textTransform: "none",
+          borderRadius: 6,
+          boxShadow: "none",
+          "&:hover": {
+            boxShadow: "none",
+          },
+        },
+      },
+      MuiPaper: {
+        rounded: {
+          borderRadius: 8,
+        },
+        elevation1: {
+          boxShadow: "none",
+          border: "1px solid #E5E7EB",
+        },
+      },
       MuiTableRow: {
         root: {
           "&$selected": {
@@ -90,7 +109,15 @@ const createAppTheme = (colorOverrides = {}) => {
         },
       },
     },
+    typography: {
+      fontFamily: "Inter, Rubik, -apple-system, BlinkMacSystemFont, sans-serif",
+      fontSize: 14,
+    },
     palette: {
+      background: {
+        default: "#F7F8FA",
+        paper: "#FFFFFF",
+      },
       primary: { main: primaryColor },
       secondary: { main: whiteColor },
       error: { main: errorColor },
