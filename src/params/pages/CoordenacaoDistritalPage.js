@@ -244,6 +244,7 @@ function CoordenacaoDistritalPage(props) {
           </TableBody>
         </Table>
         <TablePagination
+          labelDisplayedRows={({ from, to, count }) => `${from}-${to} de ${count}`}
           component="div"
           count={totalCount}
           page={page}

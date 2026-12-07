@@ -20,6 +20,7 @@ const styles = (theme) => ({
 });
 
 function RolePage(props) {
+  const [searchTerm, setSearchTerm] = useState("");
   const { classes, intl, history } = props;
   const [roles, setRoles] = useState([]);
 
