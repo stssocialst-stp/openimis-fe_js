@@ -28,7 +28,7 @@
   "modules": [
     {
       "name": "CoreModule",
-      "npm": "@stssocialst-stp/fe-core@https://github.com/stssocialst-stp/openimis-fe-core_js/releases/download/v1.4.4/stssocialst-stp-fe-core-1.4.4.tgz"
+      "npm": "@stssocialst-stp/fe-core@https://github.com/stssocialst-stp/openimis-fe-core_js/releases/download/v1.4.5/stssocialst-stp-fe-core-1.4.5.tgz"
     },
     {
       "name": "IndividualModule",
