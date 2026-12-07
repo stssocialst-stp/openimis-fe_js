@@ -28,47 +28,47 @@
   "modules": [
     {
       "name": "CoreModule",
-      "npm": "@stssocialst-stp/fe-core@https://github.com/stssocialst-stp/openimis-fe-core_js/releases/download/v1.4.2/stssocialst-stp-fe-core-1.4.2.tgz"
+      "npm": "@stssocialst-stp/fe-core@https://github.com/stssocialst-stp/openimis-fe-core_js/releases/download/v1.4.3/stssocialst-stp-fe-core-1.4.3.tgz"
     },
     {
       "name": "IndividualModule",
-      "npm": "@stssocialst-stp/fe-individual@https://github.com/stssocialst-stp/openimis-fe-individual_js/releases/download/v0.1.4/stssocialst-stp-fe-individual-0.1.4.tgz"
+      "npm": "@stssocialst-stp/fe-individual@https://github.com/stssocialst-stp/openimis-fe-individual_js/releases/download/v0.1.5/stssocialst-stp-fe-individual-0.1.5.tgz"
     },
     {
       "name": "SocialProtectionModule",
-      "npm": "@stssocialst-stp/fe-social_protection@https://github.com/stssocialst-stp/openimis-fe-social_protection_js/releases/download/v0.1.4/stssocialst-stp-fe-social_protection-0.1.4.tgz"
+      "npm": "@stssocialst-stp/fe-social_protection@https://github.com/stssocialst-stp/openimis-fe-social_protection_js/releases/download/v0.1.5/stssocialst-stp-fe-social_protection-0.1.5.tgz"
     },
     {
       "name": "OpenSearchReportsModule",
-      "npm": "@stssocialst-stp/fe-opensearch_reports@https://github.com/stssocialst-stp/openimis-fe-opensearch_reports_js/releases/download/v0.1.1/stssocialst-stp-fe-opensearch_reports-0.1.1.tgz"
+      "npm": "@stssocialst-stp/fe-opensearch_reports@https://github.com/stssocialst-stp/openimis-fe-opensearch_reports_js/releases/download/v0.1.2/stssocialst-stp-fe-opensearch_reports-0.1.2.tgz"
     },
     {
       "name": "InvoiceModule",
-      "npm": "@stssocialst-stp/fe-invoice@https://github.com/stssocialst-stp/openimis-fe-invoice_js/releases/download/v0.1.0/stssocialst-stp-fe-invoice-0.1.0.tgz"
+      "npm": "@stssocialst-stp/fe-invoice@https://github.com/stssocialst-stp/openimis-fe-invoice_js/releases/download/v0.1.1/stssocialst-stp-fe-invoice-0.1.1.tgz"
     },
     {
       "name": "GrievanceSocialProtectionModule",
-      "npm": "@stssocialst-stp/fe-grievance_social_protection@https://github.com/stssocialst-stp/openimis-fe-grievance_social_protection_js/releases/download/v1.0.6/stssocialst-stp-fe-grievance_social_protection-1.0.6.tgz"
+      "npm": "@stssocialst-stp/fe-grievance_social_protection@https://github.com/stssocialst-stp/openimis-fe-grievance_social_protection_js/releases/download/v1.0.7/stssocialst-stp-fe-grievance_social_protection-1.0.7.tgz"
     },
     {
       "name": "HomeModule",
-      "npm": "@stssocialst-stp/fe-home@https://github.com/stssocialst-stp/openimis-fe-home_js/releases/download/v1.4.3/stssocialst-stp-fe-home-1.4.3.tgz"
+      "npm": "@stssocialst-stp/fe-home@https://github.com/stssocialst-stp/openimis-fe-home_js/releases/download/v1.4.4/stssocialst-stp-fe-home-1.4.4.tgz"
     },
     {
       "name": "LocationModule",
-      "npm": "@stssocialst-stp/fe-location@https://github.com/stssocialst-stp/openimis-fe-location_js/releases/download/v1.3.0/stssocialst-stp-fe-location-1.3.0.tgz"
+      "npm": "@stssocialst-stp/fe-location@https://github.com/stssocialst-stp/openimis-fe-location_js/releases/download/v1.3.1/stssocialst-stp-fe-location-1.3.1.tgz"
     },
     {
       "name": "MedicalModule",
-      "npm": "@stssocialst-stp/fe-medical@https://github.com/stssocialst-stp/openimis-fe-medical_js/releases/download/v1.3.0/stssocialst-stp-fe-medical-1.3.0.tgz"
+      "npm": "@stssocialst-stp/fe-medical@https://github.com/stssocialst-stp/openimis-fe-medical_js/releases/download/v1.3.1/stssocialst-stp-fe-medical-1.3.1.tgz"
     },
     {
       "name": "ProfileModule",
-      "npm": "@stssocialst-stp/fe-profile@https://github.com/stssocialst-stp/openimis-fe-profile_js/releases/download/v1.4.0/stssocialst-stp-fe-profile-1.4.0.tgz"
+      "npm": "@stssocialst-stp/fe-profile@https://github.com/stssocialst-stp/openimis-fe-profile_js/releases/download/v1.4.1/stssocialst-stp-fe-profile-1.4.1.tgz"
     },
     {
       "name": "LanguageFrModule",
-      "npm": "@stssocialst-stp/fe-language_fr@https://github.com/stssocialst-stp/openimis-fe-language_fr_js/releases/download/v1.5.0/stssocialst-stp-fe-language_fr-1.5.0.tgz"
+      "npm": "@stssocialst-stp/fe-language_fr@https://github.com/stssocialst-stp/openimis-fe-language_fr_js/releases/download/v1.5.1/stssocialst-stp-fe-language_fr-1.5.1.tgz"
     },
     {
       "name": "CalculationModule",
@@ -76,23 +76,23 @@
     },
     {
       "name": "PolicyHolderModule",
-      "npm": "@stssocialst-stp/fe-policyholder@https://github.com/stssocialst-stp/openimis-fe-policyholder_js/releases/download/v1.0.0/stssocialst-stp-fe-policyholder-1.0.0.tgz"
+      "npm": "@stssocialst-stp/fe-policyholder@https://github.com/stssocialst-stp/openimis-fe-policyholder_js/releases/download/v1.0.1/stssocialst-stp-fe-policyholder-1.0.1.tgz"
     },
     {
       "name": "ContributionPlanModule",
-      "npm": "@stssocialst-stp/fe-contribution_plan@https://github.com/stssocialst-stp/openimis-fe-contribution_plan_js/releases/download/v1.0.3/stssocialst-stp-fe-contribution_plan-1.0.3.tgz"
+      "npm": "@stssocialst-stp/fe-contribution_plan@https://github.com/stssocialst-stp/openimis-fe-contribution_plan_js/releases/download/v1.0.4/stssocialst-stp-fe-contribution_plan-1.0.4.tgz"
     },
     {
       "name": "PaymentCycleModule",
-      "npm": "@stssocialst-stp/fe-payment_cycle@https://github.com/stssocialst-stp/openimis-fe-payment_cycle_js/releases/download/v1.2.0-rc1/stssocialst-stp-fe-payment_cycle-1.2.0-rc1.tgz"
+      "npm": "@stssocialst-stp/fe-payment_cycle@https://github.com/stssocialst-stp/openimis-fe-payment_cycle_js/releases/download/v1.2.0-rc2/stssocialst-stp-fe-payment_cycle-1.2.0-rc2.tgz"
     },
     {
       "name": "ContractModule",
-      "npm": "@stssocialst-stp/fe-contract@https://github.com/stssocialst-stp/openimis-fe-contract_js/releases/download/v1.0.0/stssocialst-stp-fe-contract-1.0.0.tgz"
+      "npm": "@stssocialst-stp/fe-contract@https://github.com/stssocialst-stp/openimis-fe-contract_js/releases/download/v1.0.1/stssocialst-stp-fe-contract-1.0.1.tgz"
     },
     {
       "name": "TasksManagementModule",
-      "npm": "@stssocialst-stp/fe-tasks_management@https://github.com/stssocialst-stp/openimis-fe-tasks_management_js/releases/download/v1.0.2/stssocialst-stp-fe-tasks_management-1.0.2.tgz"
+      "npm": "@stssocialst-stp/fe-tasks_management@https://github.com/stssocialst-stp/openimis-fe-tasks_management_js/releases/download/v1.0.3/stssocialst-stp-fe-tasks_management-1.0.3.tgz"
     },
     {
       "name": "CoreMISLanguageModule",
@@ -100,19 +100,19 @@
     },
     {
       "name": "PayrollModule",
-      "npm": "@stssocialst-stp/fe-payroll@https://github.com/stssocialst-stp/openimis-fe-payroll_js/releases/download/v0.3.9/stssocialst-stp-fe-payroll-0.3.9.tgz"
+      "npm": "@stssocialst-stp/fe-payroll@https://github.com/stssocialst-stp/openimis-fe-payroll_js/releases/download/v0.3.10/stssocialst-stp-fe-payroll-0.3.10.tgz"
     },
     {
       "name": "DeduplicationModule",
-      "npm": "@stssocialst-stp/fe-deduplication@https://github.com/stssocialst-stp/openimis-fe-deduplication_js/releases/download/v1.2.0-rc1/stssocialst-stp-fe-deduplication-1.2.0-rc1.tgz"
+      "npm": "@stssocialst-stp/fe-deduplication@https://github.com/stssocialst-stp/openimis-fe-deduplication_js/releases/download/v1.2.0-rc2/stssocialst-stp-fe-deduplication-1.2.0-rc2.tgz"
     },
     {
       "name": "AdminModule",
-      "npm": "@stssocialst-stp/fe-admin@https://github.com/stssocialst-stp/openimis-fe-admin_js/releases/download/v1.3.3/stssocialst-stp-fe-admin-1.3.3.tgz"
+      "npm": "@stssocialst-stp/fe-admin@https://github.com/stssocialst-stp/openimis-fe-admin_js/releases/download/v1.3.4/stssocialst-stp-fe-admin-1.3.4.tgz"
     },
     {
       "name": "LanguagePtModule",
-      "npm": "@stssocialst-stp/fe-language_pt_st@https://github.com/stssocialst-stp/openimis-fe-language_pt_st_js/releases/download/v1.5.0/stssocialst-stp-fe-language_pt_st-1.5.0.tgz"
+      "npm": "@stssocialst-stp/fe-language_pt_st@https://github.com/stssocialst-stp/openimis-fe-language_pt_st_js/releases/download/v1.5.1/stssocialst-stp-fe-language_pt_st-1.5.1.tgz"
     }
   ],
   "localModules": [
