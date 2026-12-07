@@ -112,7 +112,7 @@
     },
     {
       "name": "LanguagePtModule",
-      "npm": "@stssocialst-stp/fe-language_pt_st@https://github.com/stssocialst-stp/openimis-fe-language_pt_st_js/releases/download/v1.5.1/stssocialst-stp-fe-language_pt_st-1.5.1.tgz"
+      "npm": "@stssocialst-stp/fe-language_pt_st@https://github.com/stssocialst-stp/openimis-fe-language_pt_st_js/releases/download/v1.5.2/stssocialst-stp-fe-language_pt_st-1.5.2.tgz"
     }
   ],
   "localModules": [
