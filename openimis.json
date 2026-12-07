@@ -56,7 +56,7 @@
     },
     {
       "name": "LocationModule",
-      "npm": "@stssocialst-stp/fe-location@https://github.com/stssocialst-stp/openimis-fe-location_js/releases/download/v1.3.2/stssocialst-stp-fe-location-1.3.2.tgz"
+      "npm": "@stssocialst-stp/fe-location@https://github.com/stssocialst-stp/openimis-fe-location_js/releases/download/v1.3.3/stssocialst-stp-fe-location-1.3.3.tgz"
     },
     {
       "name": "MedicalModule",
