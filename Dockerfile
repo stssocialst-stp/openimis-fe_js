@@ -37,7 +37,7 @@ COPY --chown=node:node src/ ./src/
 COPY --chown=node:node public/ ./public/
 COPY --chown=node:node config-overrides.js ./
 
-RUN CI=false DISABLE_ESLINT_PLUGIN=true npm run build
+RUN CI=false DISABLE_ESLINT_PLUGIN=true PUBLIC_URL=/front-old npm run build
 
 
 ### NGINX
@@ -54,7 +54,7 @@ RUN chmod a+x /script/entrypoint.sh
 WORKDIR /script
 ENV DATA_UPLOAD_MAX_MEMORY_SIZE=12582912
 ENV NEW_OPENIMIS_HOST="localhost"
-ENV PUBLIC_URL="front"
+ENV PUBLIC_URL="front-old"
 ENV REACT_APP_API_URL="api"
 ENV ROOT_MOBILEAPI="rest"
 ENV FORCE_RELOAD=""
